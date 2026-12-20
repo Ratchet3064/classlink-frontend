@@ -1,0 +1,64 @@
+# Frontend CI/CD
+#  - Every pull request and push: lint + type-check + build.
+#  - Push to main: copy dist/ to the VPS, where nginx serves it.
+#    Only when the repository variable DEPLOY_ENABLED is 'true'; otherwise deploy is skipped.
+#
+# Repository secrets needed: VPS_HOST, VPS_USER, VPS_SSH_KEY
+# Repository variable: DEPLOY_ENABLED
+
+name: Frontend CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: frontend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      VITE_BASE_DOMAIN: class.asell.me   # baked into the production build
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build   # tsc -b (type-check) + vite build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          retention-days: 7
+
+  deploy:
+    needs: build
+    # Skipped (not failed) until the VPS is ready: set the repo variable DEPLOY_ENABLED=true
+    if: vars.DEPLOY_ENABLED == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - name: Set up SSH
+        uses: webfactory/ssh-agent@v0.9.1
+        with:
+          ssh-private-key: ${{ secrets.VPS_SSH_KEY }}
+
+      - name: Trust the VPS host key
+        run: ssh-keyscan -H "${{ secrets.VPS_HOST }}" >> ~/.ssh/known_hosts
+
+      # --delete removes files from old builds that are no longer used
+      - name: Upload dist/ to the VPS
+        run: rsync -az --delete dist/ "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/var/www/classlink/"
