@@ -55,3 +55,4 @@ src/
 
 Push to `main` -> `.github/workflows/ci-cd.yml`: lint + build (with `VITE_BASE_DOMAIN=class.asell.me`)
 -> `rsync --delete dist/` to `/var/www/classlink` on the VPS, which nginx serves.
+The deploy job only runs when the repo variable `DEPLOY_ENABLED` is `true`.

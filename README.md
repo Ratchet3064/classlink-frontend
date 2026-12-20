@@ -61,3 +61,5 @@ src/
 Pushing to `main` runs `.github/workflows/ci-cd.yml`: lint, build with
 `VITE_BASE_DOMAIN=class.asell.me`, then `rsync` the `dist/` folder to `/var/www/classlink` on the VPS.
 GitHub secrets: `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`.
+The upload only runs when the repository variable `DEPLOY_ENABLED` is `true`; until then the
+deploy job is skipped, and lint + build still run on every push.

@@ -1,8 +1,10 @@
 # Frontend CI/CD
 #  - Every pull request and push: lint + type-check + build.
 #  - Push to main: copy dist/ to the VPS, where nginx serves it.
+#    Only when the repository variable DEPLOY_ENABLED is 'true'; otherwise deploy is skipped.
 #
 # Repository secrets needed: VPS_HOST, VPS_USER, VPS_SSH_KEY
+# Repository variable: DEPLOY_ENABLED
 
 name: Frontend CI/CD
 
@@ -40,7 +42,8 @@ jobs:
 
   deploy:
     needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Skipped (not failed) until the VPS is ready: set the repo variable DEPLOY_ENABLED=true
+    if: vars.DEPLOY_ENABLED == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
