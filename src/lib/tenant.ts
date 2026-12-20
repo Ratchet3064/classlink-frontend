@@ -1,0 +1,18 @@
+/**
+ * Works out which institute we are on from the address bar.
+ *   class.asell.me        -> null     (platform site: landing + sign-up)
+ *   royal.class.asell.me  -> "royal"
+ *   localhost             -> null     (dev)
+ *   royal.localhost       -> "royal"  (dev)
+ * The backend does the same from the Host header; this copy is only for the UI.
+ */
+const baseDomain = import.meta.env.VITE_BASE_DOMAIN ?? 'localhost'
+
+export function getTenantSlug(hostname: string = window.location.hostname): string | null {
+  if (hostname === baseDomain) return null
+  const suffix = `.${baseDomain}`
+  if (!hostname.endsWith(suffix)) return null
+  const slug = hostname.slice(0, -suffix.length)
+  // Only one level: "a.b.class.asell.me" is not a valid institute
+  return slug && !slug.includes('.') ? slug : null
+}
