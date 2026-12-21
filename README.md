@@ -7,6 +7,17 @@ on their role and on the institute subdomain they visit (`royal.class.asell.me`)
 - Backend: [classlink-backend](https://github.com/Ratchet3064/classlink-backend)
 - Live: https://class.asell.me
 
+## Documentation
+
+Project documentation for both repos lives in the backend repo's
+[`docs/`](https://github.com/Ratchet3064/classlink-backend/tree/main/docs) folder
+(locally: `../classlink-backend/docs/`):
+
+- [`spec.md`](https://github.com/Ratchet3064/classlink-backend/blob/main/docs/spec.md):
+  requirements, AI features and their guardrails, milestones.
+- [`architecture.md`](https://github.com/Ratchet3064/classlink-backend/blob/main/docs/architecture.md):
+  design: multi-tenancy, security, data model, API, deployment.
+
 ## Tech
 
 React 19 · Vite · TypeScript · Tailwind CSS v4 · shadcn/ui · TanStack Query · React Router
