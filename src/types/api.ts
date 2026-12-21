@@ -179,7 +179,7 @@ export type TimetableEntry = {
 
 export type InvoiceStatus = 'UNPAID' | 'PAID' | 'WAIVED'
 
-/** fee/dto/InvoiceResponse.java. overdue: still unpaid after the 10th of its month. */
+/** fee/dto/InvoiceResponse.java. overdue: unpaid after the 10th or 7 days after the invoice date, whichever is later. */
 export type Invoice = {
   id: number
   studentId: number
