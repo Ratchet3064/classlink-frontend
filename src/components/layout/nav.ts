@@ -1,7 +1,10 @@
 import {
+  Banknote,
   Building2,
   CalendarDays,
   GraduationCap,
+  HandCoins,
+  History,
   KeyRound,
   LayoutDashboard,
   School,
@@ -16,18 +19,24 @@ export type NavItem = {
   icon: LucideIcon
   /** Which roles see this item in the sidebar. */
   roles: Role[]
+  /** Highlight only on this exact page, because another item's path starts with this one. */
+  end?: boolean
 }
 
 const EVERYONE: Role[] = ['OWNER', 'STAFF', 'TEACHER', 'STUDENT', 'PARENT']
 
-/** The sidebar menu. Later milestones add items here (Fees, Attendance, ...). */
+/** The sidebar menu. Later milestones add items here (Attendance, Exams, ...). */
 export const NAV_ITEMS: NavItem[] = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard, roles: EVERYONE },
+  { to: '/', label: 'Dashboard', icon: LayoutDashboard, roles: EVERYONE, end: true },
   { to: '/students', label: 'Students', icon: GraduationCap, roles: ['OWNER', 'STAFF'] },
   { to: '/classes', label: 'Classes', icon: School, roles: ['OWNER', 'STAFF', 'TEACHER'] },
   { to: '/timetable', label: 'Timetable', icon: CalendarDays, roles: ['TEACHER', 'STUDENT', 'PARENT'] },
+  { to: '/fees', label: 'Fees', icon: Banknote, roles: ['OWNER', 'STAFF'], end: true },
+  { to: '/fees/collect', label: 'Collect fees', icon: HandCoins, roles: ['OWNER', 'STAFF'] },
+  { to: '/my-fees', label: 'My fees', icon: Banknote, roles: ['STUDENT', 'PARENT'] },
   { to: '/halls', label: 'Halls', icon: Building2, roles: ['OWNER', 'STAFF'] },
   { to: '/staff', label: 'Staff', icon: UsersRound, roles: ['OWNER'] },
+  { to: '/audit-log', label: 'Audit log', icon: History, roles: ['OWNER'] },
   { to: '/account/password', label: 'Change password', icon: KeyRound, roles: EVERYONE },
 ]
 

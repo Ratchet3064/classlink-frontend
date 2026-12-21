@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useCurrentUser } from '@/features/auth/api'
 import { formatDate, formatMoney, formatSlot } from '@/lib/format'
+import { cn } from '@/lib/utils'
 import { useCourse, useCourseStudents, useSetCourseActive } from './api'
 
 /** A class and the students in it. Teachers can open their own classes (read-only). */
@@ -35,7 +36,7 @@ export function CourseDetailPage() {
         actions={
           canEdit && (
             <>
-              <Link to={`/classes/${c.id}/edit`} className={buttonVariants({ variant: 'outline' })}>
+              <Link to={`/classes/${c.id}/edit`} className={cn(buttonVariants({ variant: 'outline' }))}>
                 Edit
               </Link>
               <Button

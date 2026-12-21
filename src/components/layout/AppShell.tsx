@@ -44,7 +44,7 @@ export function AppShell() {
             <NavLink
               key={item.to}
               to={item.to}
-              end={item.to === '/'} // "Classes" stays highlighted on /classes/5
+              end={item.end} // without it, "Classes" stays highlighted on /classes/5
               className={({ isActive }) =>
                 cn(
                   'flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-muted',

@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { FormError } from '@/components/FormError'
 import { PageHeader } from '@/components/PageHeader'
+import { Pager } from '@/components/Pager'
 import { PageLoader } from '@/components/PageLoader'
 import { Badge } from '@/components/ui/badge'
-import { Button, buttonVariants } from '@/components/ui/button'
+import { buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
@@ -74,24 +75,7 @@ export function StudentsPage() {
               </TableBody>
             </Table>
           )}
-          {students.data.totalPages > 1 && (
-            <div className="mt-4 flex items-center gap-3 text-sm">
-              <Button variant="outline" size="sm" disabled={page === 0} onClick={() => setPage(page - 1)}>
-                Previous
-              </Button>
-              <span>
-                Page {page + 1} of {students.data.totalPages} ({students.data.totalItems} students)
-              </span>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={page + 1 >= students.data.totalPages}
-                onClick={() => setPage(page + 1)}
-              >
-                Next
-              </Button>
-            </div>
-          )}
+          <Pager data={students.data} onChange={setPage} />
         </>
       )}
     </div>

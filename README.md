@@ -36,7 +36,9 @@ npm run dev
 2. Open http://royal.localhost:5173 (browsers send `*.localhost` to your own machine) and log in.
 3. As the owner add staff and teachers (Staff), halls, and classes; staff register students
    (Students) and print their cards. Students log in with their student code, parents with email.
-3. http://localhost:5173/status shows whether the API and the database are up.
+4. Staff take payments under Collect fees (scan the student card or type the code) and print the
+   receipt; Fees shows who has and hasn't paid.
+5. http://localhost:5173/status shows whether the API and the database are up.
 
 ## One app, two kinds of site
 
@@ -52,8 +54,10 @@ The hostname decides which pages exist (`src/routes/router.tsx`):
 | `/students`, `/students/new`, `/students/:id`, `/students/:id/card` | owner, office staff |
 | `/classes`, `/classes/:id` | owner, office staff, teachers (only their own classes) |
 | `/classes/new`, `/classes/:id/edit`, `/halls` | owner, office staff |
+| `/fees`, `/fees/collect`, `/receipts/:id` | owner, office staff |
+| `/my-fees` | students, parents |
 | `/timetable` | teachers, students, parents |
-| `/staff` | owner |
+| `/staff`, `/audit-log` | owner |
 
 Inside an institute: unknown institute -> "Institute not found"; not logged in -> `/login`;
 logged in -> a layout with a menu that only shows items for the user's role.
@@ -93,7 +97,7 @@ src/
   lib/tenant.ts              institute slug from the hostname, links between sites
   lib/queryClient.ts         TanStack Query setup (401 -> logged out)
   components/layout/         AppShell (top bar + menu), nav.ts (menu items per role)
-  lib/format.ts              money (LKR), dates, timetable slots
+  lib/format.ts              money (LKR), dates, months, timetable slots
   components/FormField.tsx   label + input + error (SelectField: the same for drop-downs)
   components/FormError.tsx   a failed request's message in a red box
   components/ui/             shadcn/ui components
@@ -103,6 +107,8 @@ src/
   features/staff/            staff and teacher accounts, reset password
   features/courses/          halls, classes ("course" in code) and their timetable
   features/students/         student search, registration, student page, printable card
+  features/fees/             paid/unpaid list, counter, 80 mm receipt, my fees
+  features/audit/            the owner's audit log page
   features/timetable/        weekly timetable for teachers, students and parents
   types/api.ts               types of the backend's JSON
 ```

@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { NativeSelect } from '@/components/ui/native-select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useCourses } from '@/features/courses/api'
+import { StudentFeesCard } from '@/features/fees/components/StudentFeesCard'
 import { ResetPasswordDialog } from '@/features/staff/ResetPasswordDialog'
 import { useSetUserActive } from '@/features/staff/api'
 import { formatDate } from '@/lib/format'
@@ -89,7 +90,10 @@ export function StudentDetailPage() {
       <FormError error={setActive.error} />
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <ClassesCard student={s} />
+        <div className="space-y-4">
+          <ClassesCard student={s} />
+          <StudentFeesCard studentId={s.id} />
+        </div>
         <div className="space-y-4">
           <ParentCard student={s} onResetPassword={setResetting} />
           <LoginCard student={s} onResetPassword={setResetting} />

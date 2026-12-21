@@ -5,6 +5,7 @@ import { FormError } from '@/components/FormError'
 import { PageLoader } from '@/components/PageLoader'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { useCurrentUser } from '@/features/auth/api'
+import { cn } from '@/lib/utils'
 import { useStudent } from './api'
 
 /**
@@ -27,7 +28,7 @@ export function StudentCardPage() {
           <Printer />
           Print
         </Button>
-        <Link to={`/students/${s.id}`} className={buttonVariants({ variant: 'outline' })}>
+        <Link to={`/students/${s.id}`} className={cn(buttonVariants({ variant: 'outline' }))}>
           Back
         </Link>
       </div>

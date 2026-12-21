@@ -21,3 +21,25 @@ export function formatScheduleShort(slots: ScheduleSlot[]): string {
 export function formatDate(isoDate: string): string {
   return new Date(`${isoDate}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 }
+
+/** "2026-12-21T14:05:33" -> "21 Dec 2026, 14:05". The backend sends Sri Lankan time; it is shown as it is. */
+export function formatDateTime(isoDateTime: string): string {
+  return `${formatDate(isoDateTime.slice(0, 10))}, ${isoDateTime.slice(11, 16)}`
+}
+
+/** "2026-12" -> "December 2026" */
+export function formatMonth(month: string): string {
+  return new Date(`${month}-01T00:00:00`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
+}
+
+/** This month in Sri Lanka, as "YYYY-MM" (the same zone the backend uses). */
+export function currentMonth(): string {
+  // The Swedish format happens to be ISO: "2026-12-21".
+  return new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Colombo' }).slice(0, 7)
+}
+
+/** addMonths("2026-12", 1) -> "2027-01" */
+export function addMonths(month: string, count: number): string {
+  const [year, monthNumber] = month.split('-').map(Number)
+  return new Date(Date.UTC(year, monthNumber - 1 + count, 1)).toISOString().slice(0, 7)
+}
