@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 import { AppShell } from '@/components/layout/AppShell'
 import { AuditLogPage } from '@/features/audit/AuditLogPage'
+import { MyAttendancePage } from '@/features/attendance/MyAttendancePage'
 import { ChangePasswordPage } from '@/features/auth/ChangePasswordPage'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { CourseDetailPage } from '@/features/courses/CourseDetailPage'
@@ -13,6 +14,9 @@ import { FeesPage } from '@/features/fees/FeesPage'
 import { MyFeesPage } from '@/features/fees/MyFeesPage'
 import { ReceiptPage } from '@/features/fees/ReceiptPage'
 import { HealthPage } from '@/features/health/HealthPage'
+import { DoorPage } from '@/features/attendance/DoorPage'
+import { SessionDetailPage } from '@/features/sessions/SessionDetailPage'
+import { SessionsPage } from '@/features/sessions/SessionsPage'
 import { LandingPage } from '@/features/signup/LandingPage'
 import { StaffPage } from '@/features/staff/StaffPage'
 import { RegisterStudentPage } from '@/features/students/RegisterStudentPage'
@@ -70,6 +74,9 @@ const instituteRoutes: RouteObject[] = [
                 children: [
                   { path: '/classes', element: <CoursesPage /> },
                   { path: '/classes/:id', element: <CourseDetailPage /> },
+                  { path: '/sessions', element: <SessionsPage /> },
+                  { path: '/sessions/:id', element: <SessionDetailPage /> },
+                  { path: '/sessions/:id/door', element: <DoorPage /> },
                 ],
               },
               {
@@ -78,7 +85,10 @@ const instituteRoutes: RouteObject[] = [
               },
               {
                 element: <RequireRole roles={['STUDENT', 'PARENT']} />,
-                children: [{ path: '/my-fees', element: <MyFeesPage /> }],
+                children: [
+                  { path: '/my-fees', element: <MyFeesPage /> },
+                  { path: '/my-attendance', element: <MyAttendancePage /> },
+                ],
               },
               {
                 element: <RequireRole roles={['OWNER']} />,

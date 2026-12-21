@@ -3,6 +3,7 @@ import { PageHeader } from '@/components/PageHeader'
 import { PageLoader } from '@/components/PageLoader'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useCurrentUser } from '@/features/auth/api'
+import { UpcomingSessions } from '@/features/sessions/components/UpcomingSessions'
 import { DAY_LABELS, DAYS } from '@/types/api'
 import { useTimetable } from './api'
 
@@ -47,6 +48,7 @@ export function TimetablePage() {
           </Card>
         ))}
       </div>
+      <UpcomingSessions />
     </div>
   )
 }

@@ -44,7 +44,10 @@ export function useSaveCourse() {
   return useMutation({
     mutationFn: ({ id, body }: { id?: number; body: CourseRequest }) =>
       id ? apiPut<Course>(`/courses/${id}`, body) : apiPost<Course>('/courses', body),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['courses'] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['courses'] })
+      queryClient.invalidateQueries({ queryKey: ['sessions'] }) // the class's coming sessions follow
+    },
   })
 }
 
@@ -52,6 +55,9 @@ export function useSetCourseActive() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ id, active }: { id: number; active: boolean }) => apiPut<Course>(`/courses/${id}/active`, { active }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['courses'] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['courses'] })
+      queryClient.invalidateQueries({ queryKey: ['sessions'] }) // the class's coming sessions follow
+    },
   })
 }

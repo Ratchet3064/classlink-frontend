@@ -1,8 +1,11 @@
-import { formatMoney, formatMonth } from '@/lib/format'
+import { formatDay, formatMoney, formatMonth } from '@/lib/format'
 import type { AuditLogEntry } from '@/types/api'
 
 const ACTION_LABELS: Record<string, string> = {
   FEE_WAIVED: 'Fee waived',
+  SESSION_CANCELLED: 'Session cancelled',
+  SESSION_MOVED: 'Session moved',
+  ATTENDANCE_CHANGED: 'Attendance changed',
   USER_ACTIVATED: 'Account activated',
   USER_DEACTIVATED: 'Account deactivated',
 }
@@ -20,6 +23,14 @@ export function describeSubject(entry: AuditLogEntry): string {
   if (entry.entityType === 'fee_invoice') {
     const v = parse(entry.newValue)
     return [v.student, v.class, formatMonth(String(v.month)), formatMoney(Number(v.amount))].join(', ')
+  }
+  if (entry.entityType === 'course_session') {
+    const v = parse(entry.oldValue)
+    return `${v.class}, ${formatDay(String(v.date))}`
+  }
+  if (entry.entityType === 'attendance') {
+    const v = parse(entry.newValue)
+    return `${v.student}, ${v.class}, ${formatDay(String(v.date))}`
   }
   return `${entry.entityType} ${entry.entityId}`
 }

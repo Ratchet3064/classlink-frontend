@@ -12,6 +12,7 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/componen
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { StudentAttendanceCard } from '@/features/attendance/components/StudentAttendanceCard'
 import { useCourses } from '@/features/courses/api'
 import { StudentFeesCard } from '@/features/fees/components/StudentFeesCard'
 import { ResetPasswordDialog } from '@/features/staff/ResetPasswordDialog'
@@ -97,6 +98,7 @@ export function StudentDetailPage() {
         <div className="space-y-4">
           <ParentCard student={s} onResetPassword={setResetting} />
           <LoginCard student={s} onResetPassword={setResetting} />
+          <StudentAttendanceCard studentId={s.id} />
         </div>
       </div>
 
