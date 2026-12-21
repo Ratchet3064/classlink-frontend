@@ -260,3 +260,90 @@ export type AuditLogEntry = {
   newValue: string | null
   reason: string | null
 }
+
+// ---- Sessions: the real dates on which classes are held (course/dto) ----
+
+export type SessionStatus = 'SCHEDULED' | 'CANCELLED' | 'CLOSED'
+
+/** course/dto/SessionResponse.java. present, marked and expected are numbers of students. */
+export type ClassSession = {
+  id: number
+  courseId: number
+  courseName: string
+  teacherName: string
+  hallId: number | null
+  hallName: string | null
+  date: string
+  startTime: string
+  endTime: string
+  status: SessionStatus
+  moved: boolean
+  scheduledDate: string
+  scheduledStart: string
+  note: string | null
+  present: number
+  marked: number
+  expected: number
+  /** The day is over, nobody was marked and it was not cancelled. */
+  notMarked: boolean
+}
+
+/** course/dto/UpcomingSession.java. studentName is only set for parents. */
+export type UpcomingSession = {
+  id: number
+  courseName: string
+  hallName: string | null
+  date: string
+  startTime: string
+  endTime: string
+  status: SessionStatus
+  moved: boolean
+  scheduledDate: string
+  scheduledStart: string
+  note: string | null
+  studentName: string | null
+}
+
+/** course/dto/MoveSessionRequest.java */
+export type MoveSessionRequest = {
+  date: string
+  startTime: string
+  endTime: string
+  hallId: number | null
+  reason: string
+}
+
+// ---- Attendance (attendance/dto) ----
+
+export type AttendanceStatus = 'PRESENT' | 'ABSENT'
+
+/** attendance/dto/ScanResponse.java. feeStatus is null for teachers. */
+export type ScanResponse = {
+  result: 'MARKED' | 'ALREADY_MARKED' | 'NOT_ENROLLED' | 'UNKNOWN_CODE'
+  studentId: number | null
+  studentCode: string
+  studentName: string | null
+  markedAt: string | null
+  feeStatus: 'NONE' | 'UNPAID' | 'OVERDUE' | null
+}
+
+/** attendance/dto/RosterEntry.java. status is null when the student is not marked yet. */
+export type RosterEntry = {
+  studentId: number
+  studentCode: string
+  studentName: string
+  status: AttendanceStatus | null
+  method: 'DOOR' | 'MANUAL' | 'AUTO' | null
+  markedAt: string | null
+}
+
+/** attendance/dto/CourseAttendance.java. studentName is only set for parents. */
+export type CourseAttendance = {
+  studentId: number
+  studentName: string | null
+  courseId: number
+  courseName: string
+  present: number
+  total: number
+  sessions: { sessionId: number; date: string; startTime: string; status: AttendanceStatus }[]
+}
