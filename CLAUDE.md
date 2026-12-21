@@ -30,7 +30,7 @@ src/
 ├── lib/                   api.ts, queryClient.ts, tenant.ts, format.ts, utils.ts (cn)
 ├── components/ui/         shadcn/ui (generated; edit only when needed)
 ├── components/layout/     AppShell (top bar + menu), nav.ts (menu items per role)
-├── components/            FormField, SelectField, FormError, PageHeader, PageLoader
+├── components/            FormField, SelectField, FormError, PageHeader, PageLoader, Pager
 ├── features/<name>/       api.ts (query/mutation hooks), XxxPage.tsx, components/
 └── types/                 shared API types
 ```
@@ -75,7 +75,14 @@ src/
 - Mobile-friendly: parent and student pages must work on a phone. In tables, hide less
   important columns on small screens (`hidden md:table-cell`).
 - Printing: add `print:hidden` to anything that should not print (the AppShell already hides
-  its top bar and menu); see `StudentCardPage`.
+  its top bar and menu); see `StudentCardPage`. For an 80 mm thermal slip: a `w-[80mm]` box and
+  `<style>{'@page { margin: 0 }'}</style>` rendered **inside that page only**, so other pages keep
+  normal margins; see `ReceiptPage`. The paper size is set in the printer's settings.
+- Links that look like buttons: `className={cn(buttonVariants({ variant: 'outline' }))}`. Without
+  `cn()` the outline border is missing.
+- Months are `"YYYY-MM"` strings: `currentMonth()`, `addMonths()`, `formatMonth()` in `lib/format.ts`.
+- Paged tables: `<Pager data={page} onChange={setPage} />`.
+- New audit actions need a label in `features/audit/describe.ts`.
 - `VITE_*` env vars are public (baked into the build). Never put secrets in them.
 
 ## Deployment
