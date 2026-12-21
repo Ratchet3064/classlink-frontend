@@ -19,6 +19,11 @@ export class ApiError extends Error {
   }
 }
 
+/** The per-field messages of a failed request, or {} (for FormField's error prop). */
+export function fieldErrorsOf(error: Error | null): Record<string, string> {
+  return error instanceof ApiError ? error.fieldErrors : {}
+}
+
 type Method = 'GET' | 'POST' | 'PUT' | 'DELETE'
 
 function readCookie(name: string): string | undefined {
