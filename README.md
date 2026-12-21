@@ -20,7 +20,8 @@ Project documentation for both repos lives in the backend repo's
 
 ## Tech
 
-React 19 · Vite · TypeScript · Tailwind CSS v4 · shadcn/ui · TanStack Query · React Router
+React 19 · Vite · TypeScript · Tailwind CSS v4 · shadcn/ui · TanStack Query · React Router ·
+qrcode.react (QR code on the student card)
 
 ## Run locally
 
@@ -33,6 +34,8 @@ npm run dev
 
 1. Open the platform site http://localhost:5173 and register an institute (e.g. slug `royal`).
 2. Open http://royal.localhost:5173 (browsers send `*.localhost` to your own machine) and log in.
+3. As the owner add staff and teachers (Staff), halls, and classes; staff register students
+   (Students) and print their cards. Students log in with their student code, parents with email.
 3. http://localhost:5173/status shows whether the API and the database are up.
 
 ## One app, two kinds of site
@@ -42,7 +45,15 @@ The hostname decides which pages exist (`src/routes/router.tsx`):
 | Host | Pages |
 |---|---|
 | `class.asell.me` (dev: `localhost`) | landing page + "register your institute" |
-| `royal.class.asell.me` (dev: `royal.localhost`) | login, then the institute app: dashboard, change password, and more each milestone |
+| `royal.class.asell.me` (dev: `royal.localhost`) | login, then the institute app (pages below) |
+
+| Page | Who |
+|---|---|
+| `/students`, `/students/new`, `/students/:id`, `/students/:id/card` | owner, office staff |
+| `/classes`, `/classes/:id` | owner, office staff, teachers (only their own classes) |
+| `/classes/new`, `/classes/:id/edit`, `/halls` | owner, office staff |
+| `/timetable` | teachers, students, parents |
+| `/staff` | owner |
 
 Inside an institute: unknown institute -> "Institute not found"; not logged in -> `/login`;
 logged in -> a layout with a menu that only shows items for the user's role.
@@ -82,11 +93,17 @@ src/
   lib/tenant.ts              institute slug from the hostname, links between sites
   lib/queryClient.ts         TanStack Query setup (401 -> logged out)
   components/layout/         AppShell (top bar + menu), nav.ts (menu items per role)
-  components/FormField.tsx   label + input + error
+  lib/format.ts              money (LKR), dates, timetable slots
+  components/FormField.tsx   label + input + error (SelectField: the same for drop-downs)
+  components/FormError.tsx   a failed request's message in a red box
   components/ui/             shadcn/ui components
   features/auth/             login, change password, useMe()
   features/signup/           landing page + institute sign-up
-  features/dashboard/        dashboard (placeholder for now)
+  features/dashboard/        welcome + quick links per role
+  features/staff/            staff and teacher accounts, reset password
+  features/courses/          halls, classes ("course" in code) and their timetable
+  features/students/         student search, registration, student page, printable card
+  features/timetable/        weekly timetable for teachers, students and parents
   types/api.ts               types of the backend's JSON
 ```
 

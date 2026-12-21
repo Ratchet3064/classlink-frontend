@@ -27,9 +27,10 @@ The backend must be running on :8080. Vite proxies `/api` to it and keeps the Ho
 src/
 ├── main.tsx, App.tsx      providers (QueryClient, Router)
 ├── routes/                router.tsx, RequireAuth.tsx, RequireRole.tsx
-├── lib/                   api.ts, queryClient.ts, tenant.ts, utils.ts (cn)
+├── lib/                   api.ts, queryClient.ts, tenant.ts, format.ts, utils.ts (cn)
 ├── components/ui/         shadcn/ui (generated; edit only when needed)
-├── components/layout/     AppShell, Sidebar, Topbar
+├── components/layout/     AppShell (top bar + menu), nav.ts (menu items per role)
+├── components/            FormField, SelectField, FormError, PageHeader, PageLoader
 ├── features/<name>/       api.ts (query/mutation hooks), XxxPage.tsx, components/
 └── types/                 shared API types
 ```
@@ -61,11 +62,20 @@ src/
 - Role checks in the UI are for convenience only; the backend enforces them.
 - Imports use the `@/` alias. Components are function components, named exports, PascalCase files.
 - Styling: Tailwind classes + shadcn components. No other CSS frameworks.
-- Forms: controlled inputs with `components/FormField` (label + input + error/hint). Show
-  `error.fieldErrors[field]` under each field and `error.message` in an `Alert`. No form library.
+- Forms: controlled inputs with `components/FormField` (label + input + error/hint) and
+  `components/SelectField` (drop-downs: shadcn `NativeSelect`, the browser's own select).
+  Show `fieldErrorsOf(mutation.error)[field]` (from `lib/api.ts`) under each field and
+  `<FormError error={mutation.error} />` above the buttons. Field error keys follow the request
+  JSON, so nested fields look like `student.fullName` or `parent.newParent.email`.
+  Small add/edit forms go in a shadcn `Dialog`; bigger ones get their own page. No form library.
+- Keep helper functions out of component files (oxlint `only-export-components`): put them in a
+  `.ts` file next to the component, e.g. `features/students/components/parentForm.ts`.
 - API response types live in `types/api.ts` and mirror the Java DTO records (note the file name
   in a comment).
-- Mobile-friendly: parent and student pages must work on a phone.
+- Mobile-friendly: parent and student pages must work on a phone. In tables, hide less
+  important columns on small screens (`hidden md:table-cell`).
+- Printing: add `print:hidden` to anything that should not print (the AppShell already hides
+  its top bar and menu); see `StudentCardPage`.
 - `VITE_*` env vars are public (baked into the build). Never put secrets in them.
 
 ## Deployment

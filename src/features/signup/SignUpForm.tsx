@@ -6,15 +6,31 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { ApiError } from '@/lib/api'
 import { instituteHost, institutePageUrl } from '@/lib/tenant'
-import { SLUG_PATTERN, suggestSlug, useSignUp, useSlugCheck, type SignUpRequest } from './api'
+import {
+  PREFIX_PATTERN,
+  SLUG_PATTERN,
+  suggestPrefix,
+  suggestSlug,
+  useSignUp,
+  useSlugCheck,
+  type SignUpRequest,
+} from './api'
 
-const EMPTY: SignUpRequest = { instituteName: '', slug: '', ownerName: '', ownerEmail: '', ownerPassword: '' }
+const EMPTY: SignUpRequest = {
+  instituteName: '',
+  slug: '',
+  studentCodePrefix: '',
+  ownerName: '',
+  ownerEmail: '',
+  ownerPassword: '',
+}
 
 export function SignUpForm() {
   const signUp = useSignUp()
   const [form, setForm] = useState<SignUpRequest>(EMPTY)
-  // Until the user types their own slug, we suggest one from the institute name.
+  // Until the user types their own slug / prefix, we suggest them from the institute name.
   const [slugEdited, setSlugEdited] = useState(false)
+  const [prefixEdited, setPrefixEdited] = useState(false)
 
   const debouncedSlug = useDebouncedValue(form.slug)
   const slugCheck = useSlugCheck(debouncedSlug)
@@ -24,6 +40,7 @@ export function SignUpForm() {
     setForm((previous) => {
       const next = { ...previous, [field]: value }
       if (field === 'instituteName' && !slugEdited) next.slug = suggestSlug(value)
+      if (field === 'instituteName' && !prefixEdited) next.studentCodePrefix = suggestPrefix(value)
       return next
     })
   }
@@ -83,6 +100,25 @@ export function SignUpForm() {
             }}
             error={fieldErrors.slug ?? slugError(form.slug, debouncedSlug, slugCheck.data)}
             hint={form.slug ? <SlugHint slug={form.slug} available={slugCheck.data?.available} /> : 'e.g. royal'}
+          />
+          <FormField
+            id="studentCodePrefix"
+            label="Student code prefix"
+            required
+            minLength={2}
+            maxLength={4}
+            pattern="[A-Z]{2,4}"
+            value={form.studentCodePrefix}
+            onChange={(e) => {
+              setPrefixEdited(true)
+              update('studentCodePrefix', e.target.value.toUpperCase().replace(/[^A-Z]/g, ''))
+            }}
+            error={fieldErrors.studentCodePrefix}
+            hint={
+              PREFIX_PATTERN.test(form.studentCodePrefix)
+                ? `Student codes will look like ${form.studentCodePrefix}-00042`
+                : '2 to 4 capital letters, e.g. RC'
+            }
           />
           <FormField
             id="ownerName"
