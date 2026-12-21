@@ -12,7 +12,7 @@ export function LoginPage() {
   const login = useLogin()
   const navigate = useNavigate()
   const location = useLocation()
-  const [email, setEmail] = useState('')
+  const [loginName, setLoginName] = useState('')
   const [password, setPassword] = useState('')
 
   // Go back to the page that sent us here (RequireAuth puts it in state.from), else the dashboard.
@@ -22,7 +22,7 @@ export function LoginPage() {
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    login.mutate({ email, password }, { onSuccess: () => navigate(from, { replace: true }) })
+    login.mutate({ login: loginName, password }, { onSuccess: () => navigate(from, { replace: true }) })
   }
 
   return (
@@ -35,13 +35,14 @@ export function LoginPage() {
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <FormField
-              id="email"
-              label="Email"
-              type="email"
+              id="login"
+              label="Email or student code"
               autoComplete="username"
+              autoCapitalize="none"
               required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              value={loginName}
+              onChange={(e) => setLoginName(e.target.value)}
+              hint="Students use the code on their card, e.g. RC-00042"
             />
             <FormField
               id="password"

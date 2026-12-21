@@ -40,7 +40,8 @@ export function useInstitute() {
 export function useLogin() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (body: { email: string; password: string }) => apiPost<Me>('/auth/login', body),
+    /** login is an email address, or a student code for students. */
+    mutationFn: (body: { login: string; password: string }) => apiPost<Me>('/auth/login', body),
     onSuccess: (me) => queryClient.setQueryData(['me'], me),
   })
 }
