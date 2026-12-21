@@ -22,7 +22,7 @@ export function AppShell() {
 
   return (
     <div className="flex min-h-svh flex-col">
-      <header className="flex h-14 items-center justify-between gap-4 border-b px-4">
+      <header className="flex h-14 items-center justify-between gap-4 border-b px-4 print:hidden">
         <div className="min-w-0">
           <p className="truncate font-semibold">{me.institute.name}</p>
         </div>
@@ -39,12 +39,12 @@ export function AppShell() {
       </header>
 
       <div className="flex flex-1 flex-col md:flex-row">
-        <nav className="flex gap-1 overflow-x-auto border-b p-2 md:w-56 md:flex-col md:border-r md:border-b-0">
+        <nav className="flex gap-1 overflow-x-auto border-b p-2 md:w-56 md:flex-col md:border-r md:border-b-0 print:hidden">
           {items.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
-              end
+              end={item.to === '/'} // "Classes" stays highlighted on /classes/5
               className={({ isActive }) =>
                 cn(
                   'flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-muted',
@@ -57,7 +57,7 @@ export function AppShell() {
             </NavLink>
           ))}
         </nav>
-        <main className="flex-1 p-4 md:p-6">
+        <main className="flex-1 p-4 md:p-6 print:p-0">
           <Outlet />
         </main>
       </div>

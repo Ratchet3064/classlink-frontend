@@ -2,12 +2,23 @@ import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 import { AppShell } from '@/components/layout/AppShell'
 import { ChangePasswordPage } from '@/features/auth/ChangePasswordPage'
 import { LoginPage } from '@/features/auth/LoginPage'
+import { CourseDetailPage } from '@/features/courses/CourseDetailPage'
+import { CourseFormPage } from '@/features/courses/CourseFormPage'
+import { CoursesPage } from '@/features/courses/CoursesPage'
+import { HallsPage } from '@/features/courses/HallsPage'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
 import { HealthPage } from '@/features/health/HealthPage'
 import { LandingPage } from '@/features/signup/LandingPage'
+import { StaffPage } from '@/features/staff/StaffPage'
+import { RegisterStudentPage } from '@/features/students/RegisterStudentPage'
+import { StudentCardPage } from '@/features/students/StudentCardPage'
+import { StudentDetailPage } from '@/features/students/StudentDetailPage'
+import { StudentsPage } from '@/features/students/StudentsPage'
+import { TimetablePage } from '@/features/timetable/TimetablePage'
 import { getTenantSlug } from '@/lib/tenant'
 import { InstituteGate } from './InstituteGate'
 import { RequireAuth } from './RequireAuth'
+import { RequireRole } from './RequireRole'
 
 /** class.asell.me: landing page with institute sign-up. */
 const platformRoutes: RouteObject[] = [
@@ -16,7 +27,10 @@ const platformRoutes: RouteObject[] = [
   { path: '*', element: <Navigate to="/" replace /> },
 ]
 
-/** <slug>.class.asell.me: the institute's app. */
+/**
+ * <slug>.class.asell.me: the institute's app. RequireRole only hides pages in the UI;
+ * the backend checks the role again on every request.
+ */
 const instituteRoutes: RouteObject[] = [
   { path: '/status', element: <HealthPage /> },
   {
@@ -31,6 +45,33 @@ const instituteRoutes: RouteObject[] = [
             children: [
               { path: '/', element: <DashboardPage /> },
               { path: '/account/password', element: <ChangePasswordPage /> },
+              {
+                element: <RequireRole roles={['OWNER', 'STAFF']} />,
+                children: [
+                  { path: '/students', element: <StudentsPage /> },
+                  { path: '/students/new', element: <RegisterStudentPage /> },
+                  { path: '/students/:id', element: <StudentDetailPage /> },
+                  { path: '/students/:id/card', element: <StudentCardPage /> },
+                  { path: '/classes/new', element: <CourseFormPage /> },
+                  { path: '/classes/:id/edit', element: <CourseFormPage /> },
+                  { path: '/halls', element: <HallsPage /> },
+                ],
+              },
+              {
+                element: <RequireRole roles={['OWNER', 'STAFF', 'TEACHER']} />,
+                children: [
+                  { path: '/classes', element: <CoursesPage /> },
+                  { path: '/classes/:id', element: <CourseDetailPage /> },
+                ],
+              },
+              {
+                element: <RequireRole roles={['TEACHER', 'STUDENT', 'PARENT']} />,
+                children: [{ path: '/timetable', element: <TimetablePage /> }],
+              },
+              {
+                element: <RequireRole roles={['OWNER']} />,
+                children: [{ path: '/staff', element: <StaffPage /> }],
+              },
             ],
           },
         ],
