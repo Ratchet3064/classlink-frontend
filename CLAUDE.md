@@ -1,6 +1,7 @@
 # classlink-frontend
 
-React web app for ClassLink. Shared rules: `../CLAUDE.md`. Design: `../docs/architecture.md`.
+React web app for ClassLink. Shared rules: at the end of this file.
+Design: `../classlink-backend/docs/architecture.md`.
 
 ## Stack
 
@@ -33,12 +34,25 @@ src/
 └── types/                 shared API types
 ```
 
+## Routing and auth
+
+- `routes/router.tsx` has two route sets: **platform** (`class.asell.me`: landing + sign-up) and
+  **institute** (`<slug>.class.asell.me`), chosen by `getTenantSlug()`.
+- Institute pages are nested: `InstituteGate` (404 page if no such institute) -> `/login` or
+  `RequireAuth` (redirects to /login) -> `AppShell` (top bar + menu) -> page.
+  New logged-in pages go inside `AppShell`'s children; wrap role-only pages in `RequireRole`.
+- Menu items live in `components/layout/nav.ts` with the roles that see them.
+- Current user: `useMe()` (null when logged out) or, inside `RequireAuth`, `useCurrentUser()`.
+- Any 401 from any query sets `['me']` to null (see `lib/queryClient.ts`), which logs the user out.
+
 ## Conventions
 
 - **"Class" in the UI, `course` in code**: `features/courses`, `useCourses()`, `/api/courses`,
   `Course` type, but every label, heading and message says "Class".
-- **All HTTP goes through `lib/api.ts`** with relative `/api/...` URLs. Never call `fetch` in
-  components, never hard-code a host. The cookie is httpOnly: the frontend never reads or stores
+- **All HTTP goes through `lib/api.ts`** (`apiGet/apiPost/apiPut/apiDelete`) with relative
+  `/api/...` URLs. It adds the CSRF header for non-GET requests and throws `ApiError`
+  (`status`, `message`, `fieldErrors`). Never call `fetch` in components, never hard-code a host;
+  build links to other sites with `institutePageUrl()` / `platformPageUrl()` from `lib/tenant.ts`. The cookie is httpOnly: the frontend never reads or stores
   the token, and nothing auth-related goes in localStorage.
 - **Server data lives in TanStack Query**, never copied into useState. One hook per endpoint in the
   feature's `api.ts`; query keys start with the feature name (`['courses', id]`). Mutations
@@ -47,7 +61,10 @@ src/
 - Role checks in the UI are for convenience only; the backend enforces them.
 - Imports use the `@/` alias. Components are function components, named exports, PascalCase files.
 - Styling: Tailwind classes + shadcn components. No other CSS frameworks.
-- Forms: controlled inputs + shadcn form components; show backend error messages.
+- Forms: controlled inputs with `components/FormField` (label + input + error/hint). Show
+  `error.fieldErrors[field]` under each field and `error.message` in an `Alert`. No form library.
+- API response types live in `types/api.ts` and mirror the Java DTO records (note the file name
+  in a comment).
 - Mobile-friendly: parent and student pages must work on a phone.
 - `VITE_*` env vars are public (baked into the build). Never put secrets in them.
 
@@ -56,3 +73,82 @@ src/
 Push to `main` -> `.github/workflows/ci-cd.yml`: lint + build (with `VITE_BASE_DOMAIN=class.asell.me`)
 -> `rsync --delete dist/` to `/var/www/classlink` on the VPS, which nginx serves.
 The deploy job only runs when the repo variable `DEPLOY_ENABLED` is `true`.
+
+## Shared rules (both repos)
+
+> This section is identical in `classlink-frontend/CLAUDE.md` and `classlink-backend/CLAUDE.md`.
+> When you change it in one repo, make the same change in the other.
+
+ClassLink is a multi-tenant management system for Sri Lankan tuition institutes.
+Docs live in the backend repo: requirements `classlink-backend/docs/spec.md`, design
+`classlink-backend/docs/architecture.md`, original brief `classlink-backend/docs/ClassLink.pdf`
+(local only, git-ignored). Read them before starting a milestone.
+
+### Layout
+
+```
+demo-class-link/                  plain folder, NOT a git repo
+├── classlink-frontend/           git repo: React + Vite + TS
+├── classlink-backend/            git repo: Spring Boot 3 + Java 17
+│   ├── docs/                     spec.md, architecture.md (+ ClassLink.pdf, not in git)
+│   └── infra/                    docker-compose.yml, nginx.conf
+└── demo-class-link.code-workspace
+```
+
+### Stack (fixed: do not change without asking)
+
+- Backend: Spring Boot 3.5, **Java 17**, Maven wrapper, Spring Security (JWT in httpOnly cookie,
+  BCrypt), Spring Data JPA (Hibernate 6), Flyway, MySQL 8.
+- Frontend: React + Vite + TypeScript, Tailwind, shadcn/ui, TanStack Query, React Router, Recharts.
+- Hosting: one VPS, nginx on the host, backend + MySQL in Docker Compose, images on GHCR.
+
+### Domain and URLs
+
+- Platform site (landing + institute sign-up): `https://class.asell.me`
+- Institute: `https://<slug>.class.asell.me`, e.g. `royal.class.asell.me`
+- Dev: platform `http://localhost:5173`, institute `http://royal.localhost:5173`
+- The API is always same-origin under `/api`. No CORS.
+
+### Naming
+
+- A tuition class is **"Class" in the UI and all user-facing text**, but **`course` in code and DB**
+  (`class` is a Java keyword): entity `Course`, tables `course`, `course_schedule`,
+  `course_session`, `enrollment.course_id`, `CourseController`, `/api/courses`,
+  frontend `features/courses`.
+- Spelling: `enrollment` (two l's) everywhere in code and DB.
+- Java package root: `me.asell.classlink`, one sub-package per feature
+  (`me.asell.classlink.course`, `.fee`, `.attendance`, `.tenant`, ...).
+- DB: snake_case tables and columns, singular table names. API: `/api/<plural-kebab-case>`.
+  JSON: camelCase.
+
+### Non-negotiable rules
+
+1. **Tenant isolation.** Every tenant table has `institute_id`; every tenant entity extends
+   `TenantScopedEntity` (Hibernate `@TenantId`). Never write native SQL against tenant tables.
+   The JWT's `instituteId` must match the subdomain's institute, otherwise 403.
+   Any change near tenancy must keep `TenantIsolationTest` green and add cases if needed.
+2. **Roles** OWNER, STAFF, TEACHER, STUDENT, PARENT. Every controller method has a
+   `@PreAuthorize`. Ownership checks (teacher's own classes, parent's own children) live in services.
+3. **Audit.** Sensitive changes (fee waived, marks edited, session cancelled/moved, user role or
+   active flag changed) go through `AuditService` (who, when, old, new, reason).
+4. **AI.** Only in the places listed in `spec.md` section 5. AI never writes to business
+   tables; it only creates `ai_draft` rows. Nothing AI-generated is shown to a student or parent
+   unless a teacher approved it. Send the AI the minimum data needed.
+5. **Secrets.** Never commit secrets. Use `.env` (git-ignored); keep `.env.example` up to date
+   with every variable (dummy values only).
+6. **Keep it simple.** The owner must understand and explain every line. Prefer conventional,
+   boring code over clever abstractions. No new libraries without a reason stated in the PR/commit.
+
+### Git workflow
+
+- Each repo has `main`. One branch per milestone: `feat/<name>`.
+- A feature that touches both repos uses the **same branch name in both**.
+- Small, clear commits (`feat: ...`, `fix: ...`, `chore: ...`, `docs: ...`, `test: ...`).
+- Merge to `main` only after the milestone is reviewed and approved. Pushing `main` deploys.
+- At the end of each milestone, write a short summary of how it works (for the owner to explain).
+
+### Milestones
+
+`feat/setup` -> `feat/auth-tenancy` -> `feat/classes-students` -> `feat/fees` ->
+`feat/attendance` -> `feat/notifications` -> `feat/papers-marks` -> `feat/reports` ->
+`feat/ai` -> `feat/demo-data`. All touch both repos. Details in `spec.md` section 9.

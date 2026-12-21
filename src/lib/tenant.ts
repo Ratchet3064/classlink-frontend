@@ -16,3 +16,27 @@ export function getTenantSlug(hostname: string = window.location.hostname): stri
   // Only one level: "a.b.class.asell.me" is not a valid institute
   return slug && !slug.includes('.') ? slug : null
 }
+
+/**
+ * Full URL of a page on an institute's own address, keeping the current protocol and port:
+ *   dev:  http://royal.localhost:5173/login
+ *   prod: https://royal.class.asell.me/login
+ */
+export function institutePageUrl(slug: string, path = '/'): string {
+  return siteUrl(`${slug}.${baseDomain}`, path)
+}
+
+/** Full URL of a page on the platform site, e.g. https://class.asell.me/ */
+export function platformPageUrl(path = '/'): string {
+  return siteUrl(baseDomain, path)
+}
+
+/** The institute address as people see it, e.g. "royal.class.asell.me". */
+export function instituteHost(slug: string): string {
+  return `${slug}.${baseDomain}`
+}
+
+function siteUrl(host: string, path: string): string {
+  const { protocol, port } = window.location
+  return `${protocol}//${host}${port ? `:${port}` : ''}${path}`
+}

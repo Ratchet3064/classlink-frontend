@@ -7,6 +7,17 @@ on their role and on the institute subdomain they visit (`royal.class.asell.me`)
 - Backend: [classlink-backend](https://github.com/Ratchet3064/classlink-backend)
 - Live: https://class.asell.me
 
+## Documentation
+
+Project documentation for both repos lives in the backend repo's
+[`docs/`](https://github.com/Ratchet3064/classlink-backend/tree/main/docs) folder
+(locally: `../classlink-backend/docs/`):
+
+- [`spec.md`](https://github.com/Ratchet3064/classlink-backend/blob/main/docs/spec.md):
+  requirements, AI features and their guardrails, milestones.
+- [`architecture.md`](https://github.com/Ratchet3064/classlink-backend/blob/main/docs/architecture.md):
+  design: multi-tenancy, security, data model, API, deployment.
+
 ## Tech
 
 React 19 · Vite · TypeScript · Tailwind CSS v4 · shadcn/ui · TanStack Query · React Router
@@ -20,20 +31,37 @@ npm install
 npm run dev
 ```
 
-- Platform site: http://localhost:5173
-- An institute: http://royal.localhost:5173 (browsers send `*.localhost` to your own machine)
+1. Open the platform site http://localhost:5173 and register an institute (e.g. slug `royal`).
+2. Open http://royal.localhost:5173 (browsers send `*.localhost` to your own machine) and log in.
+3. http://localhost:5173/status shows whether the API and the database are up.
 
-The page shows whether the API and the database are up.
+## One app, two kinds of site
+
+The hostname decides which pages exist (`src/routes/router.tsx`):
+
+| Host | Pages |
+|---|---|
+| `class.asell.me` (dev: `localhost`) | landing page + "register your institute" |
+| `royal.class.asell.me` (dev: `royal.localhost`) | login, then the institute app: dashboard, change password, and more each milestone |
+
+Inside an institute: unknown institute -> "Institute not found"; not logged in -> `/login`;
+logged in -> a layout with a menu that only shows items for the user's role.
 
 ## How it talks to the backend
 
-The app always calls relative URLs like `/api/health`.
+The app always calls relative URLs like `/api/auth/me` through `src/lib/api.ts`.
 
 - **Dev:** Vite's proxy forwards `/api` to `http://localhost:8080` and keeps the `Host` header,
   so the backend can tell which institute the request is for.
 - **Production:** nginx serves the built files and forwards `/api` to Spring Boot on the same host.
 
 Same origin in both cases, so there is no CORS, and the login cookie is sent automatically.
+
+- **Login** is an httpOnly cookie set by the backend. JavaScript never sees or stores the token.
+- **CSRF:** for POST/PUT/DELETE, `api.ts` copies the `XSRF-TOKEN` cookie into the `X-XSRF-TOKEN`
+  header (fetching the cookie from `/api/auth/csrf` first if needed).
+- **Server data** is cached with TanStack Query. The current user is the `['me']` query; any 401
+  clears it, which sends the user back to the login page.
 
 ## Scripts
 
@@ -48,12 +76,18 @@ Same origin in both cases, so there is no CORS, and the login cookie is sent aut
 
 ```
 src/
-  App.tsx              QueryClient + Router providers
-  routes/router.tsx    all routes
-  lib/api.ts           fetch wrapper for /api
-  lib/tenant.ts        institute slug from the hostname
-  components/ui/       shadcn/ui components
-  features/<name>/     one folder per feature (api hooks + pages)
+  App.tsx                    QueryClient + Router providers
+  routes/                    router.tsx, InstituteGate, RequireAuth, RequireRole
+  lib/api.ts                 fetch wrapper for /api (CSRF, errors)
+  lib/tenant.ts              institute slug from the hostname, links between sites
+  lib/queryClient.ts         TanStack Query setup (401 -> logged out)
+  components/layout/         AppShell (top bar + menu), nav.ts (menu items per role)
+  components/FormField.tsx   label + input + error
+  components/ui/             shadcn/ui components
+  features/auth/             login, change password, useMe()
+  features/signup/           landing page + institute sign-up
+  features/dashboard/        dashboard (placeholder for now)
+  types/api.ts               types of the backend's JSON
 ```
 
 ## Deployment
