@@ -174,3 +174,89 @@ export type TimetableEntry = {
   teacherName: string
   studentName: string | null
 }
+
+// ---- Fees (fee/dto). A month is "YYYY-MM". ----
+
+export type InvoiceStatus = 'UNPAID' | 'PAID' | 'WAIVED'
+
+/** fee/dto/InvoiceResponse.java. overdue: still unpaid after the 10th of its month. */
+export type Invoice = {
+  id: number
+  studentId: number
+  studentCode: string
+  studentName: string
+  courseId: number
+  courseName: string
+  month: string
+  amount: number
+  status: InvoiceStatus
+  overdue: boolean
+  waiveReason: string | null
+  paymentId: number | null
+  receiptNo: string | null
+}
+
+/** fee/dto/MyInvoiceResponse.java. studentName is only set for parents. */
+export type MyInvoice = {
+  id: number
+  studentName: string | null
+  courseName: string
+  month: string
+  amount: number
+  status: InvoiceStatus
+  overdue: boolean
+  receiptNo: string | null
+  paidOn: string | null
+}
+
+/** fee/dto/CourseFeeSummary.java. expected = paid + waived + unpaid. */
+export type CourseFeeSummary = {
+  courseId: number
+  courseName: string
+  invoices: number
+  expected: number
+  paid: number
+  waived: number
+  unpaid: number
+}
+
+export type PaymentMethod = 'CASH' | 'BANK_TRANSFER'
+
+export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
+  CASH: 'Cash',
+  BANK_TRANSFER: 'Bank transfer',
+}
+
+/** fee/dto/PaymentRequest.java */
+export type PaymentRequest = { studentId: number; invoiceIds: number[]; method: PaymentMethod }
+
+/** fee/dto/ReceiptResponse.java */
+export type Receipt = {
+  id: number
+  receiptNo: string
+  instituteName: string
+  studentId: number
+  studentCode: string
+  studentName: string
+  lines: { courseName: string; month: string; amount: number }[]
+  total: number
+  method: PaymentMethod
+  paidAt: string
+  receivedBy: string
+}
+
+// ---- Audit log ----
+
+/** audit/dto/AuditLogResponse.java. oldValue and newValue are JSON text. */
+export type AuditLogEntry = {
+  id: number
+  createdAt: string
+  actorName: string | null
+  action: string
+  entityType: string
+  entityId: number
+  entityName: string | null
+  oldValue: string | null
+  newValue: string | null
+  reason: string | null
+}
