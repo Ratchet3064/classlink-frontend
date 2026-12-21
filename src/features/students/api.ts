@@ -67,6 +67,7 @@ export function useEnroll(studentId: number) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['students', studentId] })
       queryClient.invalidateQueries({ queryKey: ['courses'] })
+      queryClient.invalidateQueries({ queryKey: ['fees'] }) // joining creates this month's invoice
     },
   })
 }

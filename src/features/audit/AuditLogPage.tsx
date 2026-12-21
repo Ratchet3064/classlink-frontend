@@ -1,0 +1,58 @@
+import { useState } from 'react'
+import { FormError } from '@/components/FormError'
+import { PageHeader } from '@/components/PageHeader'
+import { PageLoader } from '@/components/PageLoader'
+import { Pager } from '@/components/Pager'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { formatDateTime } from '@/lib/format'
+import { useAuditLog } from './api'
+import { describeAction, describeChanges, describeSubject } from './describe'
+
+/** OWNER: who changed something sensitive, when, and why. Nobody can edit or delete entries. */
+export function AuditLogPage() {
+  const [page, setPage] = useState(0)
+  const log = useAuditLog(page)
+
+  if (log.isPending) return <PageLoader />
+  if (log.isError) return <FormError error={log.error} />
+
+  return (
+    <div>
+      <PageHeader title="Audit log" description="Waived fees and account changes, newest first" />
+      {log.data.items.length === 0 ? (
+        <p className="text-muted-foreground">Nothing recorded yet.</p>
+      ) : (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>When</TableHead>
+              <TableHead>Who</TableHead>
+              <TableHead>What</TableHead>
+              <TableHead>Change</TableHead>
+              <TableHead>Reason</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {log.data.items.map((entry) => (
+              <TableRow key={entry.id}>
+                <TableCell>{formatDateTime(entry.createdAt)}</TableCell>
+                <TableCell>{entry.actorName}</TableCell>
+                <TableCell>
+                  <div className="font-medium">{describeAction(entry)}</div>
+                  <div className="text-muted-foreground">{describeSubject(entry)}</div>
+                </TableCell>
+                <TableCell>
+                  {describeChanges(entry).map((change) => (
+                    <div key={change}>{change}</div>
+                  ))}
+                </TableCell>
+                <TableCell className="whitespace-normal">{entry.reason}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      )}
+      <Pager data={log.data} onChange={setPage} />
+    </div>
+  )
+}

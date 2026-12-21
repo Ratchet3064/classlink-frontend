@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 import { AppShell } from '@/components/layout/AppShell'
+import { AuditLogPage } from '@/features/audit/AuditLogPage'
 import { ChangePasswordPage } from '@/features/auth/ChangePasswordPage'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { CourseDetailPage } from '@/features/courses/CourseDetailPage'
@@ -7,6 +8,10 @@ import { CourseFormPage } from '@/features/courses/CourseFormPage'
 import { CoursesPage } from '@/features/courses/CoursesPage'
 import { HallsPage } from '@/features/courses/HallsPage'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
+import { CollectFeesPage } from '@/features/fees/CollectFeesPage'
+import { FeesPage } from '@/features/fees/FeesPage'
+import { MyFeesPage } from '@/features/fees/MyFeesPage'
+import { ReceiptPage } from '@/features/fees/ReceiptPage'
 import { HealthPage } from '@/features/health/HealthPage'
 import { LandingPage } from '@/features/signup/LandingPage'
 import { StaffPage } from '@/features/staff/StaffPage'
@@ -55,6 +60,9 @@ const instituteRoutes: RouteObject[] = [
                   { path: '/classes/new', element: <CourseFormPage /> },
                   { path: '/classes/:id/edit', element: <CourseFormPage /> },
                   { path: '/halls', element: <HallsPage /> },
+                  { path: '/fees', element: <FeesPage /> },
+                  { path: '/fees/collect', element: <CollectFeesPage /> },
+                  { path: '/receipts/:id', element: <ReceiptPage /> },
                 ],
               },
               {
@@ -69,8 +77,15 @@ const instituteRoutes: RouteObject[] = [
                 children: [{ path: '/timetable', element: <TimetablePage /> }],
               },
               {
+                element: <RequireRole roles={['STUDENT', 'PARENT']} />,
+                children: [{ path: '/my-fees', element: <MyFeesPage /> }],
+              },
+              {
                 element: <RequireRole roles={['OWNER']} />,
-                children: [{ path: '/staff', element: <StaffPage /> }],
+                children: [
+                  { path: '/staff', element: <StaffPage /> },
+                  { path: '/audit-log', element: <AuditLogPage /> },
+                ],
               },
             ],
           },
