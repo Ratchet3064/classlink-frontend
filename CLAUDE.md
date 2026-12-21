@@ -81,6 +81,10 @@ src/
 - Links that look like buttons: `className={cn(buttonVariants({ variant: 'outline' }))}`. Without
   `cn()` the outline border is missing.
 - Months are `"YYYY-MM"` strings: `currentMonth()`, `addMonths()`, `formatMonth()` in `lib/format.ts`.
+- Dates are `"YYYY-MM-DD"` strings: `today()` (Sri Lankan date), `addDays()`, `formatDay()`.
+- Scanner boxes (`DoorPage`, `CollectFeesPage`): a USB scanner types the code and presses Enter, so use
+  a `<form>` with one auto-focused input. For fast scanning, empty the box before the request and use
+  `mutateAsync`: callbacks given to `mutate` only run for the last of several quick scans.
 - Paged tables: `<Pager data={page} onChange={setPage} />`.
 - New audit actions need a label in `features/audit/describe.ts`.
 - `VITE_*` env vars are public (baked into the build). Never put secrets in them.
@@ -146,8 +150,8 @@ demo-class-link/                  plain folder, NOT a git repo
    Any change near tenancy must keep `TenantIsolationTest` green and add cases if needed.
 2. **Roles** OWNER, STAFF, TEACHER, STUDENT, PARENT. Every controller method has a
    `@PreAuthorize`. Ownership checks (teacher's own classes, parent's own children) live in services.
-3. **Audit.** Sensitive changes (fee waived, marks edited, session cancelled/moved, user role or
-   active flag changed) go through `AuditService` (who, when, old, new, reason).
+3. **Audit.** Sensitive changes (fee waived, marks edited, session cancelled/moved, attendance
+   changed after closing, user role or active flag changed) go through `AuditService` (who, when, old, new, reason).
 4. **AI.** Only in the places listed in `spec.md` section 5. AI never writes to business
    tables; it only creates `ai_draft` rows. Nothing AI-generated is shown to a student or parent
    unless a teacher approved it. Send the AI the minimum data needed.

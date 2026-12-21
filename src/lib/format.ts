@@ -32,14 +32,31 @@ export function formatMonth(month: string): string {
   return new Date(`${month}-01T00:00:00`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
 }
 
-/** This month in Sri Lanka, as "YYYY-MM" (the same zone the backend uses). */
-export function currentMonth(): string {
+/** Today in Sri Lanka, as "YYYY-MM-DD" (the same zone the backend uses). */
+export function today(): string {
   // The Swedish format happens to be ISO: "2026-12-21".
-  return new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Colombo' }).slice(0, 7)
+  return new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Colombo' })
+}
+
+/** addDays("2026-12-31", 1) -> "2027-01-01" */
+export function addDays(date: string, count: number): string {
+  const [year, month, day] = date.split('-').map(Number)
+  return new Date(Date.UTC(year, month - 1, day + count)).toISOString().slice(0, 10)
+}
+
+/** This month in Sri Lanka, as "YYYY-MM". */
+export function currentMonth(): string {
+  return today().slice(0, 7)
 }
 
 /** addMonths("2026-12", 1) -> "2027-01" */
 export function addMonths(month: string, count: number): string {
   const [year, monthNumber] = month.split('-').map(Number)
   return new Date(Date.UTC(year, monthNumber - 1 + count, 1)).toISOString().slice(0, 7)
+}
+
+/** "2026-12-26" -> "Sat, 26 Dec 2026" */
+export function formatDay(date: string): string {
+  const weekday = new Date(`${date}T00:00:00`).toLocaleDateString('en-GB', { weekday: 'short' })
+  return `${weekday}, ${formatDate(date)}`
 }

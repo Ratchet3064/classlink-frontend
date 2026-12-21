@@ -7,6 +7,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useCurrentUser } from '@/features/auth/api'
+import { CourseSessionsCard } from '@/features/sessions/components/CourseSessionsCard'
 import { formatDate, formatMoney, formatSlot } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { useCourse, useCourseStudents, useSetCourseActive } from './api'
@@ -67,6 +68,8 @@ export function CourseDetailPage() {
           </span>
         </CardContent>
       </Card>
+
+      <CourseSessionsCard courseId={id} />
 
       <Card>
         <CardHeader>

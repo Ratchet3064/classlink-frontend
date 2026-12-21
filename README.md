@@ -38,7 +38,10 @@ npm run dev
    (Students) and print their cards. Students log in with their student code, parents with email.
 4. Staff take payments under Collect fees (scan the student card or type the code) and print the
    receipt; Fees shows who has and hasn't paid.
-5. http://localhost:5173/status shows whether the API and the database are up.
+5. Sessions shows each day's classes. The Door screen marks attendance by scanning cards; closing the
+   session marks the rest absent. Sessions can be moved or cancelled, which students and parents see
+   on their Timetable.
+6. http://localhost:5173/status shows whether the API and the database are up.
 
 ## One app, two kinds of site
 
@@ -56,6 +59,8 @@ The hostname decides which pages exist (`src/routes/router.tsx`):
 | `/classes/new`, `/classes/:id/edit`, `/halls` | owner, office staff |
 | `/fees`, `/fees/collect`, `/receipts/:id` | owner, office staff |
 | `/my-fees` | students, parents |
+| `/sessions`, `/sessions/:id`, `/sessions/:id/door` | owner, office staff, teachers (only their own classes) |
+| `/my-attendance` | students, parents |
 | `/timetable` | teachers, students, parents |
 | `/staff`, `/audit-log` | owner |
 
@@ -108,6 +113,8 @@ src/
   features/courses/          halls, classes ("course" in code) and their timetable
   features/students/         student search, registration, student page, printable card
   features/fees/             paid/unpaid list, counter, 80 mm receipt, my fees
+  features/sessions/         sessions per day, one session's list, move, cancel, next 2 weeks
+  features/attendance/       door screen, my attendance, a student's attendance card
   features/audit/            the owner's audit log page
   features/timetable/        weekly timetable for teachers, students and parents
   types/api.ts               types of the backend's JSON

@@ -18,7 +18,7 @@ export function AuditLogPage() {
 
   return (
     <div>
-      <PageHeader title="Audit log" description="Waived fees and account changes, newest first" />
+      <PageHeader title="Audit log" description="Waived fees, changed sessions and attendance, and account changes, newest first" />
       {log.data.items.length === 0 ? (
         <p className="text-muted-foreground">Nothing recorded yet.</p>
       ) : (
