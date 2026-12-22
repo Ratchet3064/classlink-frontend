@@ -4,7 +4,9 @@ import { EmptyState } from '@/components/EmptyState'
 import { FormError } from '@/components/FormError'
 import { PageHeader } from '@/components/PageHeader'
 import { PageLoader } from '@/components/PageLoader'
+import { TableBox } from '@/components/TableBox'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useCloseSession, useRoster, useSetAttendance } from '@/features/attendance/api'
 import { formatDay, today } from '@/lib/format'
@@ -68,42 +70,46 @@ export function SessionDetailPage() {
       />
       <FormError error={close.error ?? setAttendance.error} />
       {s.status !== 'CANCELLED' && (
-        <p className="text-sm">
-          {s.present} of {s.expected} present
-          {isOpen && missing > 0 && `, ${missing} not marked yet`}
-        </p>
+        <Card size="sm">
+          <CardContent className="text-sm">
+            {s.present} of {s.expected} present
+            {isOpen && missing > 0 && `, ${missing} not marked yet`}
+          </CardContent>
+        </Card>
       )}
       {roster.data.length === 0 ? (
         <EmptyState icon={Users}>No students in this class on that day.</EmptyState>
       ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="hidden sm:table-cell">Code</TableHead>
-              <TableHead>Student</TableHead>
-              <TableHead>Arrived</TableHead>
-              <TableHead />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {roster.data.map((entry) => (
-              <TableRow key={entry.studentId}>
-                <TableCell className="hidden font-mono sm:table-cell">{entry.studentCode}</TableCell>
-                <TableCell className="font-medium">{entry.studentName}</TableCell>
-                <TableCell>{entry.status === 'PRESENT' && entry.markedAt?.slice(11, 16)}</TableCell>
-                <TableCell className="text-right">
-                  {canMark && (
-                    <StatusButtons
-                      entry={entry}
-                      disabled={setAttendance.isPending}
-                      onChange={(status) => setAttendance.mutate({ studentId: entry.studentId, status })}
-                    />
-                  )}
-                </TableCell>
+        <TableBox>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="hidden sm:table-cell">Code</TableHead>
+                <TableHead>Student</TableHead>
+                <TableHead>Arrived</TableHead>
+                <TableHead />
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {roster.data.map((entry) => (
+                <TableRow key={entry.studentId}>
+                  <TableCell className="hidden font-mono sm:table-cell">{entry.studentCode}</TableCell>
+                  <TableCell className="font-medium">{entry.studentName}</TableCell>
+                  <TableCell>{entry.status === 'PRESENT' && entry.markedAt?.slice(11, 16)}</TableCell>
+                  <TableCell className="text-right">
+                    {canMark && (
+                      <StatusButtons
+                        entry={entry}
+                        disabled={setAttendance.isPending}
+                        onChange={(status) => setAttendance.mutate({ studentId: entry.studentId, status })}
+                      />
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableBox>
       )}
       {s.status === 'CLOSED' && (
         <p className="text-sm text-muted-foreground">

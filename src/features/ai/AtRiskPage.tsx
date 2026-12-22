@@ -1,4 +1,6 @@
+import { CircleCheck } from 'lucide-react'
 import { Link } from 'react-router'
+import { EmptyState } from '@/components/EmptyState'
 import { FormError } from '@/components/FormError'
 import { PageHeader } from '@/components/PageHeader'
 import { PageLoader } from '@/components/PageLoader'
@@ -35,13 +37,15 @@ export function AtRiskPage() {
             : 'Students who may be falling behind, so someone can talk to them early'
         }
       />
-      <p className="text-sm text-muted-foreground">
-        Points: attendance in the last 4 weeks below 50 % (3) or below 75 % (2)
-        {me.role !== 'TEACHER' && ', overdue fees (1 or 2)'}, latest paper below 40 % (2), latest paper 15
-        points or more below the earlier average (1). A student is listed from 3 points.
-      </p>
+      <Card size="sm">
+        <CardContent className="text-sm text-muted-foreground">
+          Points: attendance in the last 4 weeks below 50 % (3) or below 75 % (2)
+          {me.role !== 'TEACHER' && ', overdue fees (1 or 2)'}, latest paper below 40 % (2), latest paper 15
+          points or more below the earlier average (1). A student is listed from 3 points.
+        </CardContent>
+      </Card>
       <AiStatusNote />
-      {students.data.length === 0 && <p className="text-muted-foreground">Nobody is at risk right now.</p>}
+      {students.data.length === 0 && <EmptyState icon={CircleCheck}>Nobody is at risk right now.</EmptyState>}
       {students.data.map((s) => (
         <StudentCard key={s.studentId} student={s} canOpenStudent={me.role !== 'TEACHER'} />
       ))}

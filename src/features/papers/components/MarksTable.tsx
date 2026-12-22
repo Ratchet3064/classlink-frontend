@@ -61,11 +61,11 @@ export function MarksTable({ grid, readOnly, saving, releasing, error, onSave, o
   }
 
   if (rows.length === 0) {
-    return <EmptyState icon={Users} compact>No students were in this class on the paper's date.</EmptyState>
+    return <EmptyState icon={Users}>No students were in this class on the paper's date.</EmptyState>
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border bg-card p-4">
       <Table>
         <TableHeader>
           <TableRow>

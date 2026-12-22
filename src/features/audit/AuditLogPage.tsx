@@ -5,6 +5,7 @@ import { FormError } from '@/components/FormError'
 import { PageHeader } from '@/components/PageHeader'
 import { PageLoader } from '@/components/PageLoader'
 import { Pager } from '@/components/Pager'
+import { TableBox } from '@/components/TableBox'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { formatDateTime } from '@/lib/format'
 import { useAuditLog } from './api'
@@ -24,35 +25,37 @@ export function AuditLogPage() {
       {log.data.items.length === 0 ? (
         <EmptyState icon={History}>Nothing recorded yet.</EmptyState>
       ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>When</TableHead>
-              <TableHead>Who</TableHead>
-              <TableHead>What</TableHead>
-              <TableHead>Change</TableHead>
-              <TableHead>Reason</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {log.data.items.map((entry) => (
-              <TableRow key={entry.id}>
-                <TableCell>{formatDateTime(entry.createdAt)}</TableCell>
-                <TableCell>{entry.actorName}</TableCell>
-                <TableCell>
-                  <div className="font-medium">{describeAction(entry)}</div>
-                  <div className="text-muted-foreground">{describeSubject(entry)}</div>
-                </TableCell>
-                <TableCell>
-                  {describeChanges(entry).map((change) => (
-                    <div key={change}>{change}</div>
-                  ))}
-                </TableCell>
-                <TableCell className="whitespace-normal">{entry.reason}</TableCell>
+        <TableBox>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>When</TableHead>
+                <TableHead>Who</TableHead>
+                <TableHead>What</TableHead>
+                <TableHead>Change</TableHead>
+                <TableHead>Reason</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {log.data.items.map((entry) => (
+                <TableRow key={entry.id}>
+                  <TableCell>{formatDateTime(entry.createdAt)}</TableCell>
+                  <TableCell>{entry.actorName}</TableCell>
+                  <TableCell>
+                    <div className="font-medium">{describeAction(entry)}</div>
+                    <div className="text-muted-foreground">{describeSubject(entry)}</div>
+                  </TableCell>
+                  <TableCell>
+                    {describeChanges(entry).map((change) => (
+                      <div key={change}>{change}</div>
+                    ))}
+                  </TableCell>
+                  <TableCell className="whitespace-normal">{entry.reason}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableBox>
       )}
       <Pager data={log.data} onChange={setPage} />
     </div>

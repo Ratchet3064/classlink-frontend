@@ -3,6 +3,7 @@ import { EmptyState } from '@/components/EmptyState'
 import { FormError } from '@/components/FormError'
 import { PageHeader } from '@/components/PageHeader'
 import { PageLoader } from '@/components/PageLoader'
+import { StatCard } from '@/components/StatCard'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useCurrentUser } from '@/features/auth/api'
 import { formatDate, formatMoney, formatMonth } from '@/lib/format'
@@ -29,7 +30,9 @@ export function MyFeesPage() {
       {months.length === 0 ? (
         <EmptyState icon={Wallet}>No fees yet.</EmptyState>
       ) : (
-        <p className="mb-4">{toPay > 0 ? `To pay at the office: ${formatMoney(toPay)}` : 'Nothing to pay.'}</p>
+        <div className="mb-4">
+          <StatCard label="To pay at the office" value={formatMoney(toPay)} note={toPay > 0 ? undefined : 'Nothing to pay.'} />
+        </div>
       )}
       <div className="space-y-3">
         {months.map((month) => (

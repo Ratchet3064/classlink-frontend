@@ -59,60 +59,63 @@ export function DoorPage() {
   const [latest, ...earlier] = history
 
   return (
-    <div className="max-w-2xl space-y-6">
-      <PageHeader
-        title={s.courseName}
-        description={`${formatDay(s.date)}, ${s.startTime}–${s.endTime}${s.hallName ? ` · ${s.hallName}` : ''}`}
-        actions={
-          <Link to={`/sessions/${id}`} className={cn(buttonVariants({ variant: 'outline' }))}>
-            Attendance list
-          </Link>
-        }
-      />
-      <form onSubmit={handleSubmit} className="flex gap-2">
-        <Input
-          ref={input}
-          autoFocus
-          autoComplete="off"
-          className="h-12 text-lg"
-          placeholder="Scan a card or type a student code"
-          aria-label="Student code"
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
+    // A plain background (no dot grid) edge to edge, so the scan results stand out.
+    <div className="-m-4 min-h-full bg-background p-4 md:-m-6 md:p-6">
+      <div className="max-w-2xl space-y-6">
+        <PageHeader
+          title={s.courseName}
+          description={`${formatDay(s.date)}, ${s.startTime}–${s.endTime}${s.hallName ? ` · ${s.hallName}` : ''}`}
+          actions={
+            <Link to={`/sessions/${id}`} className={cn(buttonVariants({ variant: 'outline' }))}>
+              Attendance list
+            </Link>
+          }
         />
-        <Button type="submit" className="h-12">
-          Mark
-        </Button>
-      </form>
-      <div
-        role="status"
-        className={cn(
-          'flex min-h-36 flex-col items-center justify-center rounded-xl border-4 p-4 text-center',
-          latest ? TONES[latest.tone] : 'border-dashed text-muted-foreground',
-        )}
-      >
-        {latest ? (
-          <>
-            <p className="text-3xl font-semibold">{latest.title}</p>
-            <p className="text-xl">{latest.detail}</p>
-          </>
-        ) : (
-          <p>Ready to scan</p>
+        <form onSubmit={handleSubmit} className="flex gap-2">
+          <Input
+            ref={input}
+            autoFocus
+            autoComplete="off"
+            className="h-12 text-lg"
+            placeholder="Scan a card or type a student code"
+            aria-label="Student code"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+          />
+          <Button type="submit" className="h-12">
+            Mark
+          </Button>
+        </form>
+        <div
+          role="status"
+          className={cn(
+            'flex min-h-36 flex-col items-center justify-center rounded-xl border-4 p-4 text-center',
+            latest ? TONES[latest.tone] : 'border-dashed text-muted-foreground',
+          )}
+        >
+          {latest ? (
+            <>
+              <p className="text-3xl font-semibold">{latest.title}</p>
+              <p className="text-xl">{latest.detail}</p>
+            </>
+          ) : (
+            <p>Ready to scan</p>
+          )}
+        </div>
+        <p className="text-center text-lg">
+          <span className="font-semibold">{s.present}</span> of {s.expected} present
+        </p>
+        {earlier.length > 0 && (
+          <ul className="divide-y text-sm">
+            {earlier.map((m) => (
+              <li key={m.key} className="flex justify-between gap-3 py-1.5">
+                <span className="font-medium">{m.title}</span>
+                <span className="text-muted-foreground">{m.detail}</span>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
-      <p className="text-center text-lg">
-        <span className="font-semibold">{s.present}</span> of {s.expected} present
-      </p>
-      {earlier.length > 0 && (
-        <ul className="divide-y text-sm">
-          {earlier.map((m) => (
-            <li key={m.key} className="flex justify-between gap-3 py-1.5">
-              <span className="font-medium">{m.title}</span>
-              <span className="text-muted-foreground">{m.detail}</span>
-            </li>
-          ))}
-        </ul>
-      )}
     </div>
   )
 }
