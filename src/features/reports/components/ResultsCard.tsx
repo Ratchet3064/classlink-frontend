@@ -64,7 +64,7 @@ export function ResultsCard({ results }: { results: OwnerDashboard['results'] })
                   <TableHead>Class</TableHead>
                   <TableHead className="hidden text-right sm:table-cell">Papers</TableHead>
                   <TableHead className="text-right">Average</TableHead>
-                  <TableHead className="hidden md:table-cell">Latest paper</TableHead>
+                  <TableHead className="hidden 2xl:table-cell">Latest paper</TableHead>
                   <TableHead className="text-right">Latest average</TableHead>
                 </TableRow>
               </TableHeader>
@@ -74,7 +74,7 @@ export function ResultsCard({ results }: { results: OwnerDashboard['results'] })
                     <TableCell>{r.courseName}</TableCell>
                     <TableCell className="hidden text-right tabular-nums sm:table-cell">{r.papers}</TableCell>
                     <TableCell className="text-right tabular-nums">{formatPercent(r.averagePercent)}</TableCell>
-                    <TableCell className="hidden text-muted-foreground md:table-cell">
+                    <TableCell className="hidden text-muted-foreground 2xl:table-cell">
                       {r.latestTitle}, {formatDate(r.latestHeldOn)}
                     </TableCell>
                     <TableCell className="text-right tabular-nums">{formatPercent(r.latestAveragePercent)}</TableCell>

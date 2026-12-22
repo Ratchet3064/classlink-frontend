@@ -1,7 +1,7 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { formatCompact, formatMoney, formatMonth, formatMonthShort } from '@/lib/format'
+import { formatAmount, formatCompact, formatMoney, formatMonth, formatMonthShort } from '@/lib/format'
 import type { OwnerDashboard } from '@/types/api'
 import { ChartTooltip } from './ChartTooltip'
 
@@ -12,7 +12,7 @@ export function IncomeCard({ income }: { income: OwnerDashboard['income'] }) {
     <Card>
       <CardHeader>
         <CardTitle>Income</CardTitle>
-        <CardDescription>Cash received per month, by the date it was paid</CardDescription>
+        <CardDescription>Cash received per month (LKR), by the date it was paid</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <ResponsiveContainer width="100%" height={220}>
@@ -54,7 +54,7 @@ export function IncomeCard({ income }: { income: OwnerDashboard['income'] }) {
               <TableRow>
                 <TableHead>Class</TableHead>
                 {income.months.map((m, i) => (
-                  <TableHead key={m} className={i < 3 ? 'hidden text-right md:table-cell' : 'text-right'}>
+                  <TableHead key={m} className={i < 3 ? 'hidden text-right sm:table-cell' : 'text-right'}>
                     {formatMonthShort(m)}
                   </TableHead>
                 ))}
@@ -66,7 +66,7 @@ export function IncomeCard({ income }: { income: OwnerDashboard['income'] }) {
                   <TableCell>{c.courseName}</TableCell>
                   {c.amounts.map((amount, i) => (
                     <TableCell key={income.months[i]} className={amountCell(i)}>
-                      {formatMoney(amount)}
+                      {formatAmount(amount)}
                     </TableCell>
                   ))}
                 </TableRow>
@@ -77,7 +77,7 @@ export function IncomeCard({ income }: { income: OwnerDashboard['income'] }) {
                 <TableCell>Total</TableCell>
                 {income.totals.map((total, i) => (
                   <TableCell key={income.months[i]} className={amountCell(i)}>
-                    {formatMoney(total)}
+                    {formatAmount(total)}
                   </TableCell>
                 ))}
               </TableRow>
@@ -91,5 +91,5 @@ export function IncomeCard({ income }: { income: OwnerDashboard['income'] }) {
 
 /** The three oldest months are hidden on a phone. */
 function amountCell(index: number): string {
-  return index < 3 ? 'hidden text-right tabular-nums md:table-cell' : 'text-right tabular-nums'
+  return index < 3 ? 'hidden text-right tabular-nums sm:table-cell' : 'text-right tabular-nums'
 }

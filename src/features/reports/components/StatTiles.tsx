@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card'
 import { formatMoney, formatPercent } from '@/lib/format'
 import type { OwnerDashboard } from '@/types/api'
 
@@ -31,7 +31,7 @@ function Tile({ label, value, note, warn = false }: { label: string; value: stri
     <Card size="sm" className="h-full bg-transparent">
       <CardHeader>
         <CardDescription>{label}</CardDescription>
-        <CardTitle className="text-2xl tabular-nums">{value}</CardTitle>
+        <p className="text-2xl font-semibold tabular-nums">{value}</p>
       </CardHeader>
       <CardContent className={warn ? 'text-sm text-destructive' : 'text-sm text-muted-foreground'}>{note}</CardContent>
     </Card>

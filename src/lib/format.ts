@@ -86,3 +86,9 @@ export function formatMonthShort(month: string): string {
 export function formatCompact(amount: number): string {
   return new Intl.NumberFormat('en-GB', { notation: 'compact' }).format(amount)
 }
+
+/** 16000 -> "16,000", 2500.5 -> "2,500.50", 0 -> "–" (tables whose heading already says LKR) */
+export function formatAmount(amount: number): string {
+  if (amount === 0) return '–'
+  return amount.toLocaleString('en-GB', { minimumFractionDigits: amount % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 })
+}
