@@ -2,6 +2,7 @@ import { LogOut } from 'lucide-react'
 import { NavLink, Outlet, useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { useCurrentUser, useLogout } from '@/features/auth/api'
+import { NotificationBell } from '@/features/notifications/components/NotificationBell'
 import { cn } from '@/lib/utils'
 import { ROLE_LABELS } from '@/types/api'
 import { navItemsFor } from './nav'
@@ -27,6 +28,8 @@ export function AppShell() {
           <p className="truncate font-semibold">{me.institute.name}</p>
         </div>
         <div className="flex items-center gap-3">
+          {/* Only students and parents get notifications so far. */}
+          {(me.role === 'STUDENT' || me.role === 'PARENT') && <NotificationBell />}
           <div className="hidden text-right text-sm sm:block">
             <p className="font-medium leading-tight">{me.fullName}</p>
             <p className="text-muted-foreground leading-tight">{ROLE_LABELS[me.role]}</p>

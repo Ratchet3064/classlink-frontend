@@ -14,6 +14,7 @@ import { FeesPage } from '@/features/fees/FeesPage'
 import { MyFeesPage } from '@/features/fees/MyFeesPage'
 import { ReceiptPage } from '@/features/fees/ReceiptPage'
 import { HealthPage } from '@/features/health/HealthPage'
+import { NotificationsPage } from '@/features/notifications/NotificationsPage'
 import { DoorPage } from '@/features/attendance/DoorPage'
 import { SessionDetailPage } from '@/features/sessions/SessionDetailPage'
 import { SessionsPage } from '@/features/sessions/SessionsPage'
@@ -88,6 +89,7 @@ const instituteRoutes: RouteObject[] = [
                 children: [
                   { path: '/my-fees', element: <MyFeesPage /> },
                   { path: '/my-attendance', element: <MyAttendancePage /> },
+                  { path: '/notifications', element: <NotificationsPage /> },
                 ],
               },
               {
