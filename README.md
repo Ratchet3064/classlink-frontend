@@ -41,7 +41,9 @@ npm run dev
 5. Sessions shows each day's classes. The Door screen marks attendance by scanning cards; closing the
    session marks the rest absent. Sessions can be moved or cancelled, which students and parents see
    on their Timetable.
-6. http://localhost:5173/status shows whether the API and the database are up.
+6. Students and parents get notifications (bell in the top bar): absences, cancelled and moved
+   classes, overdue fees.
+7. http://localhost:5173/status shows whether the API and the database are up.
 
 ## One app, two kinds of site
 
@@ -60,7 +62,7 @@ The hostname decides which pages exist (`src/routes/router.tsx`):
 | `/fees`, `/fees/collect`, `/receipts/:id` | owner, office staff |
 | `/my-fees` | students, parents |
 | `/sessions`, `/sessions/:id`, `/sessions/:id/door` | owner, office staff, teachers (only their own classes) |
-| `/my-attendance` | students, parents |
+| `/my-attendance`, `/notifications` | students, parents |
 | `/timetable` | teachers, students, parents |
 | `/staff`, `/audit-log` | owner |
 
@@ -115,6 +117,7 @@ src/
   features/fees/             paid/unpaid list, counter, 80 mm receipt, my fees
   features/sessions/         sessions per day, one session's list, move, cancel, next 2 weeks
   features/attendance/       door screen, my attendance, a student's attendance card
+  features/notifications/    bell (unread count every 60 s), notifications page
   features/audit/            the owner's audit log page
   features/timetable/        weekly timetable for teachers, students and parents
   types/api.ts               types of the backend's JSON
