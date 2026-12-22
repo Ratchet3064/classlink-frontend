@@ -14,6 +14,8 @@ export const ROLE_LABELS: Record<Role, string> = {
 export type InstitutePublic = {
   slug: string
   name: string
+  /** Start of this institute's student codes, e.g. VA in VA-00042. */
+  studentCodePrefix: string
   /** Students and parents see their rank in class (the owner's setting). */
   showRank: boolean
   /** A public demo institute: rebuilt every night, passwords can't be changed. */

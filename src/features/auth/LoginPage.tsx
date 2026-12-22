@@ -74,7 +74,7 @@ export function LoginPage() {
               required
               value={loginName}
               onChange={(e) => setLoginName(e.target.value)}
-              hint="Students use the code on their card, e.g. RC-00042"
+              hint={`Students use the code on their card, e.g. ${institute.data?.studentCodePrefix ?? 'RC'}-00042`}
             />
             <FormField
               id="password"
