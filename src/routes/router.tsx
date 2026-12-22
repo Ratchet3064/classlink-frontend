@@ -14,10 +14,15 @@ import { FeesPage } from '@/features/fees/FeesPage'
 import { MyFeesPage } from '@/features/fees/MyFeesPage'
 import { ReceiptPage } from '@/features/fees/ReceiptPage'
 import { HealthPage } from '@/features/health/HealthPage'
+import { MyMaterialsPage } from '@/features/materials/MyMaterialsPage'
 import { NotificationsPage } from '@/features/notifications/NotificationsPage'
+import { PaperPage } from '@/features/papers/PaperPage'
+import { MyResultsPage } from '@/features/results/MyResultsPage'
+import { StudentProgressPage } from '@/features/results/StudentProgressPage'
 import { DoorPage } from '@/features/attendance/DoorPage'
 import { SessionDetailPage } from '@/features/sessions/SessionDetailPage'
 import { SessionsPage } from '@/features/sessions/SessionsPage'
+import { SettingsPage } from '@/features/settings/SettingsPage'
 import { LandingPage } from '@/features/signup/LandingPage'
 import { StaffPage } from '@/features/staff/StaffPage'
 import { RegisterStudentPage } from '@/features/students/RegisterStudentPage'
@@ -78,6 +83,8 @@ const instituteRoutes: RouteObject[] = [
                   { path: '/sessions', element: <SessionsPage /> },
                   { path: '/sessions/:id', element: <SessionDetailPage /> },
                   { path: '/sessions/:id/door', element: <DoorPage /> },
+                  { path: '/papers/:id', element: <PaperPage /> },
+                  { path: '/classes/:id/students/:studentId/results', element: <StudentProgressPage /> },
                 ],
               },
               {
@@ -89,6 +96,8 @@ const instituteRoutes: RouteObject[] = [
                 children: [
                   { path: '/my-fees', element: <MyFeesPage /> },
                   { path: '/my-attendance', element: <MyAttendancePage /> },
+                  { path: '/my-results', element: <MyResultsPage /> },
+                  { path: '/my-materials', element: <MyMaterialsPage /> },
                   { path: '/notifications', element: <NotificationsPage /> },
                 ],
               },
@@ -97,6 +106,7 @@ const instituteRoutes: RouteObject[] = [
                 children: [
                   { path: '/staff', element: <StaffPage /> },
                   { path: '/audit-log', element: <AuditLogPage /> },
+                  { path: '/settings', element: <SettingsPage /> },
                 ],
               },
             ],
