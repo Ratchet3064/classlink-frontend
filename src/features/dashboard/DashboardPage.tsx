@@ -45,6 +45,7 @@ const DESCRIPTIONS: Record<string, string> = {
   '/fees': 'Who has paid and who has not, month by month',
   '/fees/collect': 'Take a payment and print the receipt',
   '/my-fees': 'Paid and unpaid class fees',
+  '/notifications': 'Absences, cancelled and moved classes, overdue fees',
   '/halls': 'Rooms where classes are held',
   '/staff': 'Office staff and teacher accounts',
   '/audit-log': 'Who changed what, when and why',

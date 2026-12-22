@@ -87,6 +87,7 @@ src/
   `mutateAsync`: callbacks given to `mutate` only run for the last of several quick scans.
 - Paged tables: `<Pager data={page} onChange={setPage} />`.
 - New audit actions need a label in `features/audit/describe.ts`.
+- New notification types need a page in `features/notifications/links.ts`.
 - `VITE_*` env vars are public (baked into the build). Never put secrets in them.
 
 ## Deployment

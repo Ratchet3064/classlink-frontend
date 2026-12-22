@@ -1,5 +1,6 @@
 import {
   Banknote,
+  Bell,
   Building2,
   CalendarCheck,
   CalendarClock,
@@ -38,6 +39,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/fees', label: 'Fees', icon: Banknote, roles: ['OWNER', 'STAFF'], end: true },
   { to: '/fees/collect', label: 'Collect fees', icon: HandCoins, roles: ['OWNER', 'STAFF'] },
   { to: '/my-fees', label: 'My fees', icon: Banknote, roles: ['STUDENT', 'PARENT'] },
+  { to: '/notifications', label: 'Notifications', icon: Bell, roles: ['STUDENT', 'PARENT'] },
   { to: '/halls', label: 'Halls', icon: Building2, roles: ['OWNER', 'STAFF'] },
   { to: '/staff', label: 'Staff', icon: UsersRound, roles: ['OWNER'] },
   { to: '/audit-log', label: 'Audit log', icon: History, roles: ['OWNER'] },

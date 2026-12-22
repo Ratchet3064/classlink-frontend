@@ -347,3 +347,17 @@ export type CourseAttendance = {
   total: number
   sessions: { sessionId: number; date: string; startTime: string; status: AttendanceStatus }[]
 }
+
+// ---- Notifications (notification/dto) ----
+
+export type NotificationType = 'ABSENT' | 'ABSENCE_CORRECTED' | 'FEES_OVERDUE' | 'SESSION_CANCELLED' | 'SESSION_MOVED'
+
+/** notification/dto/NotificationResponse.java */
+export type AppNotification = {
+  id: number
+  type: NotificationType
+  title: string
+  body: string
+  createdAt: string
+  read: boolean
+}
