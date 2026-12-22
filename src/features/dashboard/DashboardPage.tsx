@@ -2,9 +2,10 @@ import { Link } from 'react-router'
 import { navItemsFor } from '@/components/layout/nav'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { useCurrentUser } from '@/features/auth/api'
+import { OwnerReports } from '@/features/reports/OwnerReports'
 import { ROLE_LABELS } from '@/types/api'
 
-/** For now: a welcome and quick links to the pages this role can use. Real dashboards come later. */
+/** A welcome, the owner's reports (owner only), and quick links to the pages this role can use. */
 export function DashboardPage() {
   const me = useCurrentUser()
   const links = navItemsFor(me.role).filter((item) => item.to !== '/')
@@ -17,6 +18,8 @@ export function DashboardPage() {
           {me.institute.name} · {ROLE_LABELS[me.role]}
         </p>
       </div>
+      {me.role === 'OWNER' && <OwnerReports />}
+      {me.role === 'OWNER' && <h2 className="pt-2 text-lg font-semibold">Go to</h2>}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {links.map((item) => (
           <Link key={item.to} to={item.to}>

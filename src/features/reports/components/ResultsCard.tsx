@@ -1,0 +1,90 @@
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { formatDate, formatPercent } from '@/lib/format'
+import type { OwnerDashboard } from '@/types/api'
+import { ChartTooltip } from './ChartTooltip'
+
+type Row = OwnerDashboard['results'][number]
+
+/** Average result per class over the last 6 months (bars, best first) and the latest paper (table). */
+export function ResultsCard({ results }: { results: OwnerDashboard['results'] }) {
+  const bestFirst = [...results].sort((a, b) => b.averagePercent - a.averagePercent)
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Results by class</CardTitle>
+        <CardDescription>Average of the papers' class averages, last 6 months. Absent students not counted.</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {results.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No marks in the last 6 months.</p>
+        ) : (
+          <>
+            <ResponsiveContainer width="100%" height={Math.max(120, bestFirst.length * 36 + 32)}>
+              <BarChart data={bestFirst} layout="vertical" margin={{ top: 0, right: 16, bottom: 0, left: 0 }}>
+                <CartesianGrid horizontal={false} stroke="var(--border)" />
+                <XAxis
+                  type="number"
+                  domain={[0, 100]}
+                  ticks={[0, 25, 50, 75, 100]}
+                  unit="%"
+                  tick={{ fontSize: 12, fill: 'var(--muted-foreground)' }}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <YAxis
+                  type="category"
+                  dataKey="courseName"
+                  width={120}
+                  tick={{ fontSize: 12, fill: 'var(--foreground)' }}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <Tooltip
+                  cursor={{ fill: 'var(--muted)' }}
+                  content={({ active, payload }) => {
+                    if (!active || !payload?.length) return null
+                    const r = payload[0].payload as Row
+                    return (
+                      <ChartTooltip title={r.courseName}>
+                        <p>
+                          {formatPercent(r.averagePercent)} average over {r.papers} paper(s)
+                        </p>
+                      </ChartTooltip>
+                    )
+                  }}
+                />
+                <Bar dataKey="averagePercent" name="Average" fill="var(--series-1)" radius={[0, 4, 4, 0]} barSize={20} isAnimationActive={false} />
+              </BarChart>
+            </ResponsiveContainer>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Class</TableHead>
+                  <TableHead className="hidden text-right sm:table-cell">Papers</TableHead>
+                  <TableHead className="text-right">Average</TableHead>
+                  <TableHead className="hidden 2xl:table-cell">Latest paper</TableHead>
+                  <TableHead className="text-right">Latest average</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {results.map((r) => (
+                  <TableRow key={r.courseId}>
+                    <TableCell>{r.courseName}</TableCell>
+                    <TableCell className="hidden text-right tabular-nums sm:table-cell">{r.papers}</TableCell>
+                    <TableCell className="text-right tabular-nums">{formatPercent(r.averagePercent)}</TableCell>
+                    <TableCell className="hidden text-muted-foreground 2xl:table-cell">
+                      {r.latestTitle}, {formatDate(r.latestHeldOn)}
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">{formatPercent(r.latestAveragePercent)}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </>
+        )}
+      </CardContent>
+    </Card>
+  )
+}

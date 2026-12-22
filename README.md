@@ -47,7 +47,9 @@ npm run dev
    absent), then presses Release results. Students and parents see them under My results; a
    student's progress chart is linked from the grid. Materials (PDF, JPEG, PNG) are uploaded on the
    same page and appear under Materials. The owner's Settings decide whether students see their rank.
-8. http://localhost:5173/status shows whether the API and the database are up.
+8. The owner's Dashboard shows the reports: cash received this month, unpaid fees, attendance and
+   results, with charts for income, weekly attendance and results by class.
+9. http://localhost:5173/status shows whether the API and the database are up.
 
 ## One app, two kinds of site
 
@@ -115,7 +117,7 @@ src/
   components/ui/             shadcn/ui components
   features/auth/             login, change password, useMe()
   features/signup/           landing page + institute sign-up
-  features/dashboard/        welcome + quick links per role
+  features/dashboard/        welcome + quick links per role (the owner also gets the reports)
   features/staff/            staff and teacher accounts, reset password
   features/courses/          halls, classes ("course" in code) and their timetable
   features/students/         student search, registration, student page, printable card
@@ -128,6 +130,7 @@ src/
   features/results/          progress chart (Recharts), results card, my results
   features/materials/        materials card with upload, my materials (downloads are plain links)
   features/settings/         the owner's settings (show rank)
+  features/reports/          the owner's reports on the home page (tiles, income, unpaid, attendance, results)
   features/timetable/        weekly timetable for teachers, students and parents
   types/api.ts               types of the backend's JSON
 ```

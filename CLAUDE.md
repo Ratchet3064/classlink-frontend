@@ -92,6 +92,8 @@ src/
   with them and the backend checks who may download.
 - Charts: Recharts, one axis, colors from `index.css` (`--series-1` for the main line, gray dashed for
   context such as a class average); always with a table or list of the same numbers next to it.
+  One series per chart (no palette of class colors); per-class figures go in the table. Tooltips use
+  `features/reports/components/ChartTooltip`.
 - `VITE_*` env vars are public (baked into the build). Never put secrets in them.
 
 ## Deployment

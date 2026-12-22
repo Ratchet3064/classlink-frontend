@@ -76,3 +76,19 @@ export function formatFileSize(bytes: number): string {
   if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
   return `${Math.max(1, Math.round(bytes / 1024))} KB`
 }
+
+/** "2026-12" -> "Dec" (chart axes) */
+export function formatMonthShort(month: string): string {
+  return new Date(`${month}-01T00:00:00`).toLocaleDateString('en-GB', { month: 'short' })
+}
+
+/** 125000 -> "125K" (chart axes; the tables give the exact amount) */
+export function formatCompact(amount: number): string {
+  return new Intl.NumberFormat('en-GB', { notation: 'compact' }).format(amount)
+}
+
+/** 16000 -> "16,000", 2500.5 -> "2,500.50", 0 -> "–" (tables whose heading already says LKR) */
+export function formatAmount(amount: number): string {
+  if (amount === 0) return '–'
+  return amount.toLocaleString('en-GB', { minimumFractionDigits: amount % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 })
+}
