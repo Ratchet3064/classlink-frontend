@@ -359,6 +359,7 @@ export type NotificationType =
   | 'SESSION_CANCELLED'
   | 'SESSION_MOVED'
   | 'RESULTS_RELEASED'
+  | 'PROGRESS_SUMMARY'
 
 /** notification/dto/NotificationResponse.java */
 export type AppNotification = {
@@ -422,14 +423,55 @@ export type PaperResult = {
   feedback: string | null
 }
 
-/** exam/dto/CourseResults.java. papers oldest first. */
+/** exam/dto/CourseResults.java. papers oldest first; summaries (approved only) newest month first. */
 export type CourseResults = {
   courseId: number
   courseName: string
   studentId: number
   studentName: string
   papers: PaperResult[]
+  summaries: { month: string; content: string; approvedAt: string }[]
 }
+
+// ---- AI drafts (ai/dto). The AI only writes drafts; a teacher decides what happens to them. ----
+
+export type AiDraftType = 'RISK_EXPLANATION' | 'PROGRESS_SUMMARY' | 'FEEDBACK' | 'PAPER'
+export type AiDraftStatus = 'DRAFT' | 'APPROVED' | 'REJECTED'
+
+/** ai/dto/AiStatus.java. sample: fixed sample texts instead of the AI (APP_AI_FAKE). */
+export type AiStatus = { available: boolean; sample: boolean }
+
+/** ai/dto/AiDraftResponse.java. input: the facts (JSON) the AI was given. */
+export type AiDraft = {
+  id: number
+  type: AiDraftType
+  status: AiDraftStatus
+  courseId: number | null
+  studentId: number | null
+  studentName: string | null
+  paperId: number | null
+  month: string | null
+  title: string
+  input: Record<string, unknown>
+  content: string
+  createdAt: string
+  reviewedAt: string | null
+}
+
+/** ai/dto/AtRiskStudent.java. explanation: the newest one this user asked for. */
+export type AtRiskStudent = {
+  studentId: number
+  studentCode: string
+  fullName: string
+  grade: number
+  courses: string[]
+  score: number
+  reasons: string[]
+  explanation: { id: number; content: string; createdAt: string } | null
+}
+
+/** ai/dto/PaperDraftRequest.java */
+export type PaperDraftRequest = { topic: string; questions: number; maxMarks: number; notes: string | null }
 
 // ---- Materials (material/dto) ----
 

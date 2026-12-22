@@ -39,18 +39,32 @@ export function CourseDetailPage() {
         }
         description={`${c.subject} · Grade ${c.grade}`}
         actions={
-          canEdit && (
+          (canEdit || canTeach) && (
             <>
-              <Link to={`/classes/${c.id}/edit`} className={cn(buttonVariants({ variant: 'outline' }))}>
-                Edit
-              </Link>
-              <Button
-                variant="outline"
-                disabled={setActive.isPending}
-                onClick={() => setActive.mutate({ id: c.id, active: !c.active })}
-              >
-                {c.active ? 'Stop this class' : 'Run this class again'}
-              </Button>
+              {canTeach && (
+                <>
+                  <Link to={`/classes/${c.id}/summaries`} className={cn(buttonVariants({ variant: 'outline' }))}>
+                    Progress summaries
+                  </Link>
+                  <Link to={`/classes/${c.id}/paper-drafts`} className={cn(buttonVariants({ variant: 'outline' }))}>
+                    Paper drafts
+                  </Link>
+                </>
+              )}
+              {canEdit && (
+                <>
+                  <Link to={`/classes/${c.id}/edit`} className={cn(buttonVariants({ variant: 'outline' }))}>
+                    Edit
+                  </Link>
+                  <Button
+                    variant="outline"
+                    disabled={setActive.isPending}
+                    onClick={() => setActive.mutate({ id: c.id, active: !c.active })}
+                  >
+                    {c.active ? 'Stop this class' : 'Run this class again'}
+                  </Button>
+                </>
+              )}
             </>
           )
         }

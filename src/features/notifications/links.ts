@@ -8,4 +8,5 @@ export const NOTIFICATION_LINKS: Record<NotificationType, string> = {
   SESSION_CANCELLED: '/timetable',
   SESSION_MOVED: '/timetable',
   RESULTS_RELEASED: '/my-results',
+  PROGRESS_SUMMARY: '/my-results',
 }

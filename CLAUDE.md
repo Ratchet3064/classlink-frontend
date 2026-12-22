@@ -94,6 +94,11 @@ src/
   context such as a class average); always with a table or list of the same numbers next to it.
   One series per chart (no palette of class colors); per-class figures go in the table. Tooltips use
   `features/reports/components/ChartTooltip`.
+- AI text (`features/ai`): show it with `AiBadge` until a teacher approves it, edit drafts with
+  `DraftEditor`, and disable AI buttons when `useAiStatus()` says unavailable (`AiStatusNote` explains
+  why). Nothing AI-written is saved anywhere else without a human action (e.g. "Use" fills the
+  feedback box; the teacher still presses Save marks). Students and parents only see approved text
+  from their normal API responses.
 - `VITE_*` env vars are public (baked into the build). Never put secrets in them.
 
 ## Deployment
