@@ -77,9 +77,11 @@ export function formatFileSize(bytes: number): string {
   return `${Math.max(1, Math.round(bytes / 1024))} KB`
 }
 
-/** "2026-12" -> "Dec" (chart axes) */
+const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+/** "2026-12" -> "Dec" (chart axes). A fixed list: some browsers write September as "Sept". */
 export function formatMonthShort(month: string): string {
-  return new Date(`${month}-01T00:00:00`).toLocaleDateString('en-GB', { month: 'short' })
+  return SHORT_MONTHS[Number(month.slice(5, 7)) - 1]
 }
 
 /** 125000 -> "125K" (chart axes; the tables give the exact amount) */

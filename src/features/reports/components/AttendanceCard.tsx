@@ -6,10 +6,20 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { formatDate, formatPercent } from '@/lib/format'
 import type { OwnerDashboard } from '@/types/api'
 import { ChartTooltip } from './ChartTooltip'
-import { changeText } from './reportFormat'
+import { changeText, weekIsRunning } from './reportFormat'
 
 /** % present per week for the whole institute (line), and per class for the last 4 weeks (table). */
 export function AttendanceCard({ attendance }: { attendance: OwnerDashboard['attendance'] }) {
+  const weeks = attendance.weeks
+  const last = weeks.length - 1
+  // The current week is not over yet: draw its point hollow on a dashed line and call it "so far".
+  const running = last >= 0 && weekIsRunning(weeks[last].weekStart)
+  const data = weeks.map((w, i) => ({
+    ...w,
+    done: running && i === last ? null : w.percent,
+    soFar: running && i >= last - 1 ? w.percent : null,
+  }))
+
   return (
     <Card>
       <CardHeader>
@@ -18,11 +28,11 @@ export function AttendanceCard({ attendance }: { attendance: OwnerDashboard['att
       </CardHeader>
       <CardContent className="space-y-4">
         <ResponsiveContainer width="100%" height={200}>
-          <LineChart data={attendance.weeks} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
+          <LineChart data={data} margin={{ top: 8, right: 28, bottom: 0, left: -16 }}>
             <CartesianGrid vertical={false} stroke="var(--border)" />
             <XAxis
               dataKey="weekStart"
-              tickFormatter={(d: string) => formatDate(d).slice(0, -5)}
+              tickFormatter={(d: string) => (running && d === weeks[last].weekStart ? 'this week' : formatDate(d).slice(0, -5))}
               tick={{ fontSize: 12, fill: 'var(--muted-foreground)' }}
               tickLine={false}
               axisLine={false}
@@ -40,24 +50,45 @@ export function AttendanceCard({ attendance }: { attendance: OwnerDashboard['att
               cursor={{ stroke: 'var(--border)' }}
               content={({ active, payload }) => {
                 if (!active || !payload?.length) return null
-                const week = payload[0].payload as OwnerDashboard['attendance']['weeks'][number]
+                const week = payload[0].payload as (typeof data)[number]
+                const soFar = running && week.weekStart === weeks[last].weekStart
                 return (
-                  <ChartTooltip title={`Week of ${formatDate(week.weekStart)}`}>
+                  <ChartTooltip title={`${soFar ? 'This week, from' : 'Week of'} ${formatDate(week.weekStart)}`}>
                     <p>
-                      {week.marked === 0 ? 'No closed sessions' : `${formatPercent(week.percent)} of ${week.marked} marked`}
+                      {week.marked === 0
+                        ? 'No closed sessions'
+                        : `${formatPercent(week.percent)} of ${week.marked} marked${soFar ? ' so far' : ''}`}
                     </p>
                   </ChartTooltip>
                 )
               }}
             />
             <Line
-              dataKey="percent"
+              dataKey="done"
               name="Present"
               stroke="var(--series-1)"
               strokeWidth={2}
               dot={{ r: 4, fill: 'var(--series-1)', stroke: 'var(--card)', strokeWidth: 2 }}
               isAnimationActive={false}
             />
+            {running && (
+              <Line
+                dataKey="soFar"
+                name="So far"
+                stroke="var(--series-1)"
+                strokeWidth={2}
+                strokeDasharray="4 4"
+                dot={(p) =>
+                  p.index === last ? (
+                    <circle key={p.key} cx={p.cx} cy={p.cy} r={4} fill="var(--card)" stroke="var(--series-1)" strokeWidth={2} />
+                  ) : (
+                    <g key={p.key} />
+                  )
+                }
+                activeDot={{ r: 4, fill: 'var(--card)', stroke: 'var(--series-1)', strokeWidth: 2 }}
+                isAnimationActive={false}
+              />
+            )}
           </LineChart>
         </ResponsiveContainer>
 
@@ -88,6 +119,9 @@ export function AttendanceCard({ attendance }: { attendance: OwnerDashboard['att
               ))}
             </TableBody>
           </Table>
+        )}
+        {running && attendance.courses.length > 0 && (
+          <p className="text-xs text-muted-foreground">The last 4 weeks include this week so far.</p>
         )}
       </CardContent>
     </Card>

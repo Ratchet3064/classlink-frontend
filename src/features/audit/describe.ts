@@ -42,20 +42,39 @@ export function describeSubject(entry: AuditLogEntry): string {
   return `${entry.entityType} ${entry.entityId}`
 }
 
-/** Only the values that differ: ["status: UNPAID → WAIVED"]. */
+/** Plain words for the field names the backend writes (others: "someField" -> "some field"). */
+const FIELD_LABELS: Record<string, string> = {
+  showRank: 'show rank to students and parents',
+}
+
+/** Only the values that differ, in plain words: ["status: Unpaid → Waived", "date: Sat, 26 Dec 2026 → Sun, 27 Dec 2026"]. */
 export function describeChanges(entry: AuditLogEntry): string[] {
   const before = parse(entry.oldValue)
   const after = parse(entry.newValue)
   const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])]
-  return keys.filter((k) => before[k] !== after[k]).map((k) => `${k}: ${show(before[k])} → ${show(after[k])}`)
+  return keys
+    .filter((k) => before[k] !== after[k])
+    .map((k) => `${fieldLabel(k)}: ${show(k, before[k])} → ${show(k, after[k])}`)
 }
 
 function parse(json: string | null): Values {
   return json ? (JSON.parse(json) as Values) : {}
 }
 
-function show(value: unknown): string {
+function fieldLabel(key: string): string {
+  return FIELD_LABELS[key] ?? key.replace(/([A-Z])/g, ' $1').toLowerCase()
+}
+
+/** One value, shown the way the rest of the app shows it. */
+function show(key: string, value: unknown): string {
+  if (value === undefined || value === null || value === '') return 'none'
   if (value === true) return 'yes'
   if (value === false) return 'no'
-  return value === undefined || value === null ? 'none' : String(value)
+  const text = String(value)
+  if (key === 'date') return formatDay(text)
+  if (key === 'month') return formatMonth(text)
+  if (key === 'amount') return formatMoney(Number(value))
+  if (key === 'time') return text.replace('-', '–') // "08:00-10:00" -> "08:00–10:00"
+  if (/^[A-Z][A-Z _]*$/.test(text)) return text.charAt(0) + text.slice(1).toLowerCase().replace(/_/g, ' ') // CANCELLED -> Cancelled
+  return text
 }

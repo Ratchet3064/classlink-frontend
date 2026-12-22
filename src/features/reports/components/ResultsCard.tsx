@@ -1,11 +1,12 @@
 import { ChartBar } from 'lucide-react'
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { EmptyState } from '@/components/EmptyState'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { formatDate, formatPercent } from '@/lib/format'
 import type { OwnerDashboard } from '@/types/api'
 import { ChartTooltip } from './ChartTooltip'
+import { shorten } from './reportFormat'
 
 type Row = OwnerDashboard['results'][number]
 
@@ -23,8 +24,8 @@ export function ResultsCard({ results }: { results: OwnerDashboard['results'] })
           <EmptyState icon={ChartBar} compact>No marks in the last 6 months.</EmptyState>
         ) : (
           <>
-            <ResponsiveContainer width="100%" height={Math.max(120, bestFirst.length * 36 + 32)}>
-              <BarChart data={bestFirst} layout="vertical" margin={{ top: 0, right: 16, bottom: 0, left: 0 }}>
+            <ResponsiveContainer width="100%" height={Math.max(120, bestFirst.length * 44 + 32)}>
+              <BarChart data={bestFirst} layout="vertical" margin={{ top: 0, right: 16, bottom: 0, left: 12 }}>
                 <CartesianGrid horizontal={false} stroke="var(--border)" />
                 <XAxis
                   type="number"
@@ -35,14 +36,8 @@ export function ResultsCard({ results }: { results: OwnerDashboard['results'] })
                   tickLine={false}
                   axisLine={false}
                 />
-                <YAxis
-                  type="category"
-                  dataKey="courseName"
-                  width={120}
-                  tick={{ fontSize: 12, fill: 'var(--foreground)' }}
-                  tickLine={false}
-                  axisLine={false}
-                />
+                {/* Class names go above their bar (LabelList below), so no wrapping axis labels. */}
+                <YAxis type="category" dataKey="courseName" hide />
                 <Tooltip
                   cursor={{ fill: 'var(--muted)' }}
                   content={({ active, payload }) => {
@@ -57,7 +52,16 @@ export function ResultsCard({ results }: { results: OwnerDashboard['results'] })
                     )
                   }}
                 />
-                <Bar dataKey="averagePercent" name="Average" fill="var(--series-1)" radius={[0, 4, 4, 0]} barSize={20} isAnimationActive={false} />
+                <Bar dataKey="averagePercent" name="Average" fill="var(--series-1)" radius={[0, 4, 4, 0]} barSize={14} isAnimationActive={false}>
+                  <LabelList
+                    dataKey="courseName"
+                    content={({ x, y, value }) => (
+                      <text x={Number(x)} y={Number(y) - 6} fontSize={12} fill="var(--foreground)">
+                        {shorten(String(value))}
+                      </text>
+                    )}
+                  />
+                </Bar>
               </BarChart>
             </ResponsiveContainer>
             <Table>

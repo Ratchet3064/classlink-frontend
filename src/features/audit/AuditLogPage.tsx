@@ -41,16 +41,16 @@ export function AuditLogPage() {
                 <TableRow key={entry.id}>
                   <TableCell>{formatDateTime(entry.createdAt)}</TableCell>
                   <TableCell>{entry.actorName}</TableCell>
-                  <TableCell>
+                  <TableCell className="min-w-48 whitespace-normal">
                     <div className="font-medium">{describeAction(entry)}</div>
                     <div className="text-muted-foreground">{describeSubject(entry)}</div>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="min-w-56 whitespace-normal">
                     {describeChanges(entry).map((change) => (
                       <div key={change}>{change}</div>
                     ))}
                   </TableCell>
-                  <TableCell className="whitespace-normal">{entry.reason}</TableCell>
+                  <TableCell className="min-w-48 whitespace-normal">{entry.reason}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
