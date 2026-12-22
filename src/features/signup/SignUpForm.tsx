@@ -53,7 +53,7 @@ export function SignUpForm() {
   if (signUp.isSuccess) {
     const loginUrl = institutePageUrl(signUp.data.slug, '/login')
     return (
-      <Card>
+      <Card className="shadow-sm dark:shadow-none">
         <CardHeader>
           <CardTitle>{signUp.data.name} is ready</CardTitle>
           <CardDescription>
@@ -72,7 +72,7 @@ export function SignUpForm() {
   }
 
   return (
-    <Card>
+    <Card className="shadow-sm dark:shadow-none">
       <CardHeader>
         <CardTitle>Register your institute</CardTitle>
         <CardDescription>You will be the owner and can add staff and teachers afterwards.</CardDescription>

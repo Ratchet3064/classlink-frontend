@@ -1,4 +1,5 @@
 import { CalendarCheck, GraduationCap, Receipt, Users } from 'lucide-react'
+import { BrandBackdrop } from '@/components/BrandBackdrop'
 import { SignUpForm } from './SignUpForm'
 
 const FEATURES = [
@@ -11,15 +12,14 @@ const FEATURES = [
 /** The platform site (class.asell.me): what ClassLink is, and sign-up for a new institute. */
 export function LandingPage() {
   return (
-    <main className="min-h-svh bg-muted">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 lg:grid-cols-2 lg:py-20">
+    <BrandBackdrop>
+      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 pt-6 pb-12 lg:grid-cols-2 lg:pt-12 lg:pb-20 animate-in fade-in slide-in-from-bottom-2 duration-500 motion-reduce:animate-none">
         <section className="space-y-6">
-          <p className="text-sm font-medium text-muted-foreground">ClassLink</p>
           <h1 className="text-4xl font-semibold tracking-tight">Run your tuition institute in one place.</h1>
           <p className="text-lg text-muted-foreground">
             Classes, fees, attendance and results, with a separate, private space for every institute.
           </p>
-          <ul className="grid gap-4 sm:grid-cols-2">
+          <ul className="grid gap-4 rounded-xl bg-card p-5 shadow-sm ring-1 ring-foreground/10 sm:grid-cols-2 dark:shadow-none">
             {FEATURES.map((feature) => (
               <li key={feature.title} className="flex gap-3">
                 <feature.icon className="mt-0.5 size-5 shrink-0" />
@@ -35,6 +35,6 @@ export function LandingPage() {
           <SignUpForm />
         </section>
       </div>
-    </main>
+    </BrandBackdrop>
   )
 }
