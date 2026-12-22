@@ -16,6 +16,19 @@ export type InstitutePublic = {
   name: string
   /** Students and parents see their rank in class (the owner's setting). */
   showRank: boolean
+  /** A public demo institute: rebuilt every night, passwords can't be changed. */
+  demo: boolean
+  /** The one-click logins on the demo login page (empty for other institutes). */
+  demoLogins: DemoLogin[]
+  /** The shared demo password (null for other institutes). */
+  demoPassword: string | null
+}
+
+/** demo/DemoLogins.java (Login). login: an email or a student code. */
+export type DemoLogin = {
+  role: Role
+  label: string
+  login: string
 }
 
 /** auth/dto/MeResponse.java. email is null for a student who logs in with their student code. */

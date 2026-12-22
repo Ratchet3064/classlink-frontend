@@ -57,7 +57,8 @@ export function SummariesPage() {
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Failed'
         setProblems((current) => [...current, `${s.fullName}: ${message}`])
-        if (error instanceof ApiError && error.status === 503) break // the AI is down: no point going on
+        // The AI is down (503) or today's AI limit is reached (429): no point going on.
+        if (error instanceof ApiError && (error.status === 503 || error.status === 429)) break
       }
       setProgress({ done: i + 1, total: list.length })
     }
