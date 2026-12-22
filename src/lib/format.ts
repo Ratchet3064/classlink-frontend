@@ -76,3 +76,13 @@ export function formatFileSize(bytes: number): string {
   if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
   return `${Math.max(1, Math.round(bytes / 1024))} KB`
 }
+
+/** "2026-12" -> "Dec" (chart axes) */
+export function formatMonthShort(month: string): string {
+  return new Date(`${month}-01T00:00:00`).toLocaleDateString('en-GB', { month: 'short' })
+}
+
+/** 125000 -> "125K" (chart axes; the tables give the exact amount) */
+export function formatCompact(amount: number): string {
+  return new Intl.NumberFormat('en-GB', { notation: 'compact' }).format(amount)
+}

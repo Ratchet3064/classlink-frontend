@@ -446,3 +446,35 @@ export type Material = {
 
 /** material/dto/CourseMaterials.java */
 export type CourseMaterials = { courseId: number; courseName: string; materials: Material[] }
+
+// ---- Reports (report/dto/OwnerDashboard.java). Percentages: one decimal, null = nothing to count. ----
+
+/** report/dto/OwnerDashboard.java. income: cash received by payment date, months oldest first. */
+export type OwnerDashboard = {
+  headline: {
+    receivedThisMonth: number
+    unpaid: number
+    overdue: number
+    activeStudents: number
+    attendancePercent: number | null
+  }
+  income: {
+    months: string[]
+    totals: number[]
+    courses: { courseId: number; courseName: string; amounts: number[] }[]
+  }
+  unpaid: { courseId: number; courseName: string; invoices: number; amount: number; overdue: number }[]
+  attendance: {
+    weeks: { weekStart: string; marked: number; percent: number | null }[]
+    courses: { courseId: number; courseName: string; lastFourWeeks: number | null; previousFourWeeks: number | null }[]
+  }
+  results: {
+    courseId: number
+    courseName: string
+    papers: number
+    averagePercent: number
+    latestTitle: string
+    latestHeldOn: string
+    latestAveragePercent: number
+  }[]
+}
