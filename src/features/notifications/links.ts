@@ -7,4 +7,5 @@ export const NOTIFICATION_LINKS: Record<NotificationType, string> = {
   FEES_OVERDUE: '/my-fees',
   SESSION_CANCELLED: '/timetable',
   SESSION_MOVED: '/timetable',
+  RESULTS_RELEASED: '/my-results',
 }

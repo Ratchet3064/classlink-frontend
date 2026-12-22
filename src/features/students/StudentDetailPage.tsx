@@ -15,6 +15,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { StudentAttendanceCard } from '@/features/attendance/components/StudentAttendanceCard'
 import { useCourses } from '@/features/courses/api'
 import { StudentFeesCard } from '@/features/fees/components/StudentFeesCard'
+import { StudentResultsCard } from '@/features/results/components/StudentResultsCard'
 import { ResetPasswordDialog } from '@/features/staff/ResetPasswordDialog'
 import { useSetUserActive } from '@/features/staff/api'
 import { formatDate } from '@/lib/format'
@@ -94,6 +95,7 @@ export function StudentDetailPage() {
         <div className="space-y-4">
           <ClassesCard student={s} />
           <StudentFeesCard studentId={s.id} />
+          <StudentResultsCard studentId={s.id} />
         </div>
         <div className="space-y-4">
           <ParentCard student={s} onResetPassword={setResetting} />
