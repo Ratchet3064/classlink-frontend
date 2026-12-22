@@ -1,3 +1,5 @@
+import { GraduationCap } from 'lucide-react'
+import { EmptyState } from '@/components/EmptyState'
 import { FormError } from '@/components/FormError'
 import { PageHeader } from '@/components/PageHeader'
 import { PageLoader } from '@/components/PageLoader'
@@ -19,7 +21,7 @@ export function MyResultsPage() {
   const withPapers = results.data.filter((c) => c.papers.length > 0 || c.summaries.length > 0)
 
   return (
-    <div className="max-w-2xl space-y-3">
+    <div className="max-w-2xl space-y-6">
       <PageHeader
         title="My results"
         description={
@@ -28,7 +30,7 @@ export function MyResultsPage() {
             : "Your marks and the teacher's monthly summaries"
         }
       />
-      {withPapers.length === 0 && <p className="text-muted-foreground">No results yet.</p>}
+      {withPapers.length === 0 && <EmptyState icon={GraduationCap}>No results yet.</EmptyState>}
       {withPapers.map((c) => (
         <Card key={`${c.studentId}-${c.courseId}`} size="sm">
           <CardHeader>

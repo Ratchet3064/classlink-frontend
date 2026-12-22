@@ -1,9 +1,11 @@
+import { Search, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { EmptyState } from '@/components/EmptyState'
 import { FormError } from '@/components/FormError'
 import { PageHeader } from '@/components/PageHeader'
 import { Pager } from '@/components/Pager'
-import { PageLoader } from '@/components/PageLoader'
+import { SectionLoader } from '@/components/PageLoader'
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -38,12 +40,12 @@ export function StudentsPage() {
           setPage(0)
         }}
       />
-      {students.isPending && <PageLoader />}
+      {students.isPending && <SectionLoader />}
       {students.isError && <FormError error={students.error} />}
       {students.data && (
         <>
           {students.data.items.length === 0 ? (
-            <p className="text-muted-foreground">{query ? 'No student matches your search.' : 'No students yet.'}</p>
+            <EmptyState icon={query ? Search : Users}>{query ? 'No student matches your search.' : 'No students yet.'}</EmptyState>
           ) : (
             <Table>
               <TableHeader>

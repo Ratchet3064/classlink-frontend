@@ -1,4 +1,6 @@
+import { ChartColumn } from 'lucide-react'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { EmptyState } from '@/components/EmptyState'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { formatAmount, formatCompact, formatMoney, formatMonth, formatMonthShort } from '@/lib/format'
@@ -47,7 +49,7 @@ export function IncomeCard({ income }: { income: OwnerDashboard['income'] }) {
         </ResponsiveContainer>
 
         {income.courses.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No payments in these months.</p>
+          <EmptyState icon={ChartColumn} compact>No payments in these months.</EmptyState>
         ) : (
           <Table>
             <TableHeader>

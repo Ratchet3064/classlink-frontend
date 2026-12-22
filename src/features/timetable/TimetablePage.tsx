@@ -1,3 +1,5 @@
+import { CalendarDays } from 'lucide-react'
+import { EmptyState } from '@/components/EmptyState'
 import { FormError } from '@/components/FormError'
 import { PageHeader } from '@/components/PageHeader'
 import { PageLoader } from '@/components/PageLoader'
@@ -22,7 +24,7 @@ export function TimetablePage() {
   return (
     <div className="max-w-2xl">
       <PageHeader title="Timetable" description={me.role === 'PARENT' ? "Your children's classes each week" : 'Your classes each week'} />
-      {days.length === 0 && <p className="text-muted-foreground">No classes yet.</p>}
+      {days.length === 0 && <EmptyState icon={CalendarDays}>No classes yet.</EmptyState>}
       <div className="space-y-3">
         {days.map(({ day, entries }) => (
           <Card key={day} size="sm">

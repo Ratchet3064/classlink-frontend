@@ -1,6 +1,7 @@
-import { Sparkles } from 'lucide-react'
+import { Sparkles, Users } from 'lucide-react'
 import { useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Link } from 'react-router'
+import { EmptyState } from '@/components/EmptyState'
 import { FormError } from '@/components/FormError'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -60,7 +61,7 @@ export function MarksTable({ grid, readOnly, saving, releasing, error, onSave, o
   }
 
   if (rows.length === 0) {
-    return <p className="text-sm text-muted-foreground">No students were in this class on the paper's date.</p>
+    return <EmptyState icon={Users} compact>No students were in this class on the paper's date.</EmptyState>
   }
 
   return (

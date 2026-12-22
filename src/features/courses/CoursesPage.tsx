@@ -1,4 +1,6 @@
+import { BookOpen } from 'lucide-react'
 import { Link } from 'react-router'
+import { EmptyState } from '@/components/EmptyState'
 import { FormError } from '@/components/FormError'
 import { PageHeader } from '@/components/PageHeader'
 import { PageLoader } from '@/components/PageLoader'
@@ -31,7 +33,7 @@ export function CoursesPage() {
         }
       />
       {courses.data.length === 0 ? (
-        <p className="text-muted-foreground">No classes yet.</p>
+        <EmptyState icon={BookOpen}>No classes yet.</EmptyState>
       ) : (
         <Table>
           <TableHeader>

@@ -1,6 +1,8 @@
+import { CalendarDays } from 'lucide-react'
 import { Link } from 'react-router'
+import { EmptyState } from '@/components/EmptyState'
 import { FormError } from '@/components/FormError'
-import { PageLoader } from '@/components/PageLoader'
+import { SectionLoader } from '@/components/PageLoader'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { formatDay } from '@/lib/format'
 import { useCourseSessions } from '../api'
@@ -15,9 +17,9 @@ export function CourseSessionsCard({ courseId }: { courseId: number }) {
         <CardTitle>Sessions</CardTitle>
       </CardHeader>
       <CardContent>
-        {sessions.isPending && <PageLoader />}
+        {sessions.isPending && <SectionLoader />}
         <FormError error={sessions.error} />
-        {sessions.data?.length === 0 && <p className="text-muted-foreground">No sessions yet.</p>}
+        {sessions.data?.length === 0 && <EmptyState icon={CalendarDays} compact>No sessions yet.</EmptyState>}
         <ul className="max-h-80 divide-y overflow-y-auto text-sm">
           {sessions.data?.map((s) => (
             <li key={s.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">

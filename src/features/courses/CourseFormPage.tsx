@@ -8,6 +8,7 @@ import { PageLoader } from '@/components/PageLoader'
 import { SelectField } from '@/components/SelectField'
 import { Button } from '@/components/ui/button'
 import { useTeachers } from '@/features/staff/api'
+import { toast } from '@/lib/toast'
 import type { Course, ScheduleSlot } from '@/types/api'
 import { useCourse, useHalls, useSaveCourse } from './api'
 import { ScheduleEditor } from './components/ScheduleEditor'
@@ -72,7 +73,15 @@ function CourseForm({ course }: { course?: Course }) {
       monthlyFee: Number(form.monthlyFee),
       schedule: form.schedule,
     }
-    save.mutate({ id: course?.id, body }, { onSuccess: (saved) => navigate(`/classes/${saved.id}`) })
+    save.mutate(
+      { id: course?.id, body },
+      {
+        onSuccess: (saved) => {
+          toast.success('Class saved')
+          navigate(`/classes/${saved.id}`)
+        },
+      },
+    )
   }
 
   // A deactivated teacher is not in the list of active teachers, but must still show when editing.

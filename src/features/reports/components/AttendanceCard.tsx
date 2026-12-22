@@ -1,4 +1,6 @@
+import { ChartLine } from 'lucide-react'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { EmptyState } from '@/components/EmptyState'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { formatDate, formatPercent } from '@/lib/format'
@@ -60,7 +62,7 @@ export function AttendanceCard({ attendance }: { attendance: OwnerDashboard['att
         </ResponsiveContainer>
 
         {attendance.courses.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No closed sessions in the last 8 weeks.</p>
+          <EmptyState icon={ChartLine} compact>No closed sessions in the last 8 weeks.</EmptyState>
         ) : (
           <Table>
             <TableHeader>

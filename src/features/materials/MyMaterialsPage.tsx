@@ -1,3 +1,5 @@
+import { FolderOpen } from 'lucide-react'
+import { EmptyState } from '@/components/EmptyState'
 import { FormError } from '@/components/FormError'
 import { PageHeader } from '@/components/PageHeader'
 import { PageLoader } from '@/components/PageLoader'
@@ -14,9 +16,9 @@ export function MyMaterialsPage() {
   const withFiles = materials.data.filter((c) => c.materials.length > 0)
 
   return (
-    <div className="max-w-2xl space-y-3">
+    <div className="max-w-2xl space-y-6">
       <PageHeader title="Materials" description="Notes and papers from your classes" />
-      {withFiles.length === 0 && <p className="text-muted-foreground">No materials yet.</p>}
+      {withFiles.length === 0 && <EmptyState icon={FolderOpen}>No materials yet.</EmptyState>}
       {withFiles.map((c) => (
         <Card key={c.courseId} size="sm">
           <CardHeader>

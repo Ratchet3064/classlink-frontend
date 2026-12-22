@@ -35,7 +35,7 @@ export function UnpaidCard({ unpaid }: { unpaid: OwnerDashboard['unpaid'] }) {
                   <TableCell className="text-right tabular-nums">{formatMoney(row.amount)}</TableCell>
                   <TableCell className="text-right tabular-nums">
                     {row.overdue > 0 ? (
-                      <span className="text-destructive">{formatMoney(row.overdue)} overdue</span>
+                      <span className="text-status-bad">{formatMoney(row.overdue)} overdue</span>
                     ) : (
                       <span className="text-muted-foreground">none</span>
                     )}

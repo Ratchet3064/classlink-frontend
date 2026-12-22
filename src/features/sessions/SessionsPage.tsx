@@ -1,9 +1,10 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { CalendarX, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { EmptyState } from '@/components/EmptyState'
 import { FormError } from '@/components/FormError'
 import { PageHeader } from '@/components/PageHeader'
-import { PageLoader } from '@/components/PageLoader'
+import { SectionLoader } from '@/components/PageLoader'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -28,7 +29,7 @@ export function SessionsPage() {
   const generate = useGenerateSessions()
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <PageHeader
         title="Sessions"
         description={formatDay(date)}
@@ -71,9 +72,9 @@ export function SessionsPage() {
         )}
       </div>
 
-      {sessions.isPending && <PageLoader />}
+      {sessions.isPending && <SectionLoader />}
       <FormError error={sessions.error} />
-      {sessions.data?.length === 0 && <p className="text-muted-foreground">No sessions on this day.</p>}
+      {sessions.data?.length === 0 && <EmptyState icon={CalendarX}>No sessions on this day.</EmptyState>}
       <div className="space-y-3">
         {sessions.data?.map((s) => (
           <Card key={s.id} size="sm">

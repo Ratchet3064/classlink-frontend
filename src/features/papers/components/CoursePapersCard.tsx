@@ -1,7 +1,9 @@
+import { FileText } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { EmptyState } from '@/components/EmptyState'
 import { FormError } from '@/components/FormError'
-import { PageLoader } from '@/components/PageLoader'
+import { SectionLoader } from '@/components/PageLoader'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -28,9 +30,9 @@ export function CoursePapersCard({ courseId, canChange }: { courseId: number; ca
         )}
       </CardHeader>
       <CardContent>
-        {papers.isPending && <PageLoader />}
+        {papers.isPending && <SectionLoader />}
         <FormError error={papers.error} />
-        {papers.data?.length === 0 && <p className="text-sm text-muted-foreground">No papers yet.</p>}
+        {papers.data?.length === 0 && <EmptyState icon={FileText} compact>No papers yet.</EmptyState>}
         <ul className="max-h-80 divide-y overflow-y-auto text-sm">
           {papers.data?.map((p) => (
             <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">

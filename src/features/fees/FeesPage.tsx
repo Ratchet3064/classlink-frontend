@@ -1,13 +1,14 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Receipt } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { EmptyState } from '@/components/EmptyState'
 import { FormError } from '@/components/FormError'
 import { PageHeader } from '@/components/PageHeader'
-import { PageLoader } from '@/components/PageLoader'
+import { SectionLoader } from '@/components/PageLoader'
 import { Pager } from '@/components/Pager'
+import { StatCard } from '@/components/StatCard'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button, buttonVariants } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -40,7 +41,7 @@ export function FeesPage() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <PageHeader
         title="Fees"
         actions={
@@ -124,9 +125,9 @@ export function FeesPage() {
         </NativeSelect>
       </div>
 
-      {invoices.isPending && <PageLoader />}
+      {invoices.isPending && <SectionLoader />}
       <FormError error={invoices.error} />
-      {invoices.data?.items.length === 0 && <p className="text-muted-foreground">No invoices found.</p>}
+      {invoices.data?.items.length === 0 && <EmptyState icon={Receipt}>No invoices found.</EmptyState>}
       {invoices.data && invoices.data.items.length > 0 && (
         <div>
           <Table>
@@ -204,16 +205,9 @@ function SummaryCards({ month, courseId }: { month: string; courseId: string }) 
   ]
 
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
       {cards.map((card) => (
-        <Card key={card.label} size="sm">
-          <CardHeader>
-            <CardTitle className="text-sm font-normal text-muted-foreground">{card.label}</CardTitle>
-          </CardHeader>
-          <CardContent className="text-lg font-semibold">
-            {summary.isPending ? '…' : formatMoney(card.amount)}
-          </CardContent>
-        </Card>
+        <StatCard key={card.label} label={card.label} value={summary.isPending ? '…' : formatMoney(card.amount)} />
       ))}
     </div>
   )

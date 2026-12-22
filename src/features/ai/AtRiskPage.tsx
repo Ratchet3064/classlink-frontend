@@ -26,7 +26,7 @@ export function AtRiskPage() {
   if (students.isError) return <FormError error={students.error} />
 
   return (
-    <div className="max-w-3xl space-y-4">
+    <div className="max-w-3xl space-y-6">
       <PageHeader
         title="At-risk students"
         description={
@@ -65,7 +65,7 @@ function StudentCard({ student: s, canOpenStudent }: { student: AtRiskStudent; c
           ) : (
             s.fullName
           )}
-          <Badge variant={s.score >= 5 ? 'destructive' : 'outline'}>{s.score} points</Badge>
+          <Badge variant={s.score >= 5 ? 'bad' : 'warn'}>{s.score} points</Badge>
         </CardTitle>
         <CardDescription>
           <span className="font-mono">{s.studentCode}</span> · Grade {s.grade} · {s.courses.join(', ')}

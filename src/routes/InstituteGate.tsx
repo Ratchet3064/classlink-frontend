@@ -1,5 +1,5 @@
 import { Outlet } from 'react-router'
-import { PageLoader } from '@/components/PageLoader'
+import { Spinner } from '@/components/Spinner'
 import { InstituteNotFoundPage } from '@/features/errors/InstituteNotFoundPage'
 import { useInstitute } from '@/features/auth/api'
 import { ApiError } from '@/lib/api'
@@ -8,7 +8,7 @@ import { ApiError } from '@/lib/api'
 export function InstituteGate() {
   const { isPending, error } = useInstitute()
 
-  if (isPending) return <PageLoader />
+  if (isPending) return <Spinner />
   if (error instanceof ApiError && error.status === 404) return <InstituteNotFoundPage />
   if (error) {
     return <p className="p-6 text-destructive">Could not reach ClassLink. Please try again in a moment.</p>

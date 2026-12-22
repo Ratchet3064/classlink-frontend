@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { useCurrentUser } from '@/features/auth/api'
 import { formatDateTime, formatDay } from '@/lib/format'
+import { toast } from '@/lib/toast'
 import { useDeletePaper, useMarksGrid, useReleasePaper, useSaveMarks } from './api'
 import { MarksTable } from './components/MarksTable'
 import { PaperFormDialog } from './components/PaperFormDialog'
@@ -32,7 +33,7 @@ export function PaperPage() {
     const text =
       `Release the results of ${paper.title}? The ${paper.sat} student(s) who sat it and their parents ` +
       'will be told. This cannot be undone, and later changes to marks go to the audit log.'
-    if (confirm(text)) release.mutate(paper.id)
+    if (confirm(text)) release.mutate(paper.id, { onSuccess: () => toast.success('Results released') })
   }
 
   function handleDelete() {
@@ -42,7 +43,7 @@ export function PaperPage() {
   }
 
   return (
-    <div className="max-w-4xl space-y-4">
+    <div className="max-w-4xl space-y-6">
       <PageHeader
         title={
           <>
@@ -109,7 +110,7 @@ export function PaperPage() {
         saving={save.isPending}
         releasing={release.isPending}
         error={save.error}
-        onSave={(body) => save.mutate({ id: paper.id, body })}
+        onSave={(body) => save.mutate({ id: paper.id, body }, { onSuccess: () => toast.success('Marks saved') })}
         onRelease={handleRelease}
       />
 

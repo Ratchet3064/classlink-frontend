@@ -1,3 +1,5 @@
+import { Wallet } from 'lucide-react'
+import { EmptyState } from '@/components/EmptyState'
 import { FormError } from '@/components/FormError'
 import { PageHeader } from '@/components/PageHeader'
 import { PageLoader } from '@/components/PageLoader'
@@ -25,7 +27,7 @@ export function MyFeesPage() {
         description={me.role === 'PARENT' ? "Your children's class fees" : 'Your class fees'}
       />
       {months.length === 0 ? (
-        <p className="text-muted-foreground">No fees yet.</p>
+        <EmptyState icon={Wallet}>No fees yet.</EmptyState>
       ) : (
         <p className="mb-4">{toPay > 0 ? `To pay at the office: ${formatMoney(toPay)}` : 'Nothing to pay.'}</p>
       )}

@@ -1,4 +1,6 @@
+import { DoorOpen } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
+import { EmptyState } from '@/components/EmptyState'
 import { FormError } from '@/components/FormError'
 import { fieldErrorsOf } from '@/lib/api'
 import { FormField } from '@/components/FormField'
@@ -25,7 +27,7 @@ export function HallsPage() {
       <PageHeader title="Halls" actions={<Button onClick={() => setEditing('new')}>Add hall</Button>} />
       <FormError error={deleteHall.error} />
       {halls.data.length === 0 ? (
-        <p className="text-muted-foreground">No halls yet.</p>
+        <EmptyState icon={DoorOpen}>No halls yet.</EmptyState>
       ) : (
         <Table>
           <TableHeader>

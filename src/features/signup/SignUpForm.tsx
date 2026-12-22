@@ -179,7 +179,7 @@ function SlugHint({ slug, available }: { slug: string; available?: boolean }) {
   return (
     <>
       {instituteHost(slug)}
-      {available && <span className="text-green-700"> is available</span>}
+      {available && <span className="text-status-good"> is available</span>}
     </>
   )
 }

@@ -1,4 +1,6 @@
+import { Users } from 'lucide-react'
 import { Link, useParams } from 'react-router'
+import { EmptyState } from '@/components/EmptyState'
 import { FormError } from '@/components/FormError'
 import { PageHeader } from '@/components/PageHeader'
 import { PageLoader } from '@/components/PageLoader'
@@ -34,7 +36,7 @@ export function SessionDetailPage() {
   }
 
   return (
-    <div className="max-w-3xl space-y-4">
+    <div className="max-w-3xl space-y-6">
       <PageHeader
         title={
           <span className="flex flex-wrap items-center gap-2">
@@ -72,7 +74,7 @@ export function SessionDetailPage() {
         </p>
       )}
       {roster.data.length === 0 ? (
-        <p className="text-muted-foreground">No students in this class on that day.</p>
+        <EmptyState icon={Users}>No students in this class on that day.</EmptyState>
       ) : (
         <Table>
           <TableHeader>

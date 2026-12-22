@@ -1,4 +1,6 @@
+import { FileText } from 'lucide-react'
 import { Link, useParams } from 'react-router'
+import { EmptyState } from '@/components/EmptyState'
 import { FormError } from '@/components/FormError'
 import { PageHeader } from '@/components/PageHeader'
 import { PageLoader } from '@/components/PageLoader'
@@ -17,7 +19,7 @@ export function StudentProgressPage() {
   const r = results.data
 
   return (
-    <div className="max-w-4xl space-y-4">
+    <div className="max-w-4xl space-y-6">
       <PageHeader
         title={r.studentName}
         description={
@@ -30,7 +32,7 @@ export function StudentProgressPage() {
         }
       />
       {r.papers.length === 0 ? (
-        <p className="text-muted-foreground">No papers for this student in this class yet.</p>
+        <EmptyState icon={FileText}>No papers for this student in this class yet.</EmptyState>
       ) : (
         <>
           <Card>

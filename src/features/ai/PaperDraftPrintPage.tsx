@@ -24,7 +24,7 @@ export function PaperDraftPrintPage() {
   const { questions, guide } = splitMarkingGuide(d.content)
 
   return (
-    <div className="max-w-3xl space-y-4">
+    <div className="max-w-3xl space-y-6">
       <div className="flex flex-wrap items-center gap-3 print:hidden">
         <Button type="button" onClick={() => window.print()}>
           Print

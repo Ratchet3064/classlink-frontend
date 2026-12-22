@@ -1,4 +1,6 @@
+import { History } from 'lucide-react'
 import { useState } from 'react'
+import { EmptyState } from '@/components/EmptyState'
 import { FormError } from '@/components/FormError'
 import { PageHeader } from '@/components/PageHeader'
 import { PageLoader } from '@/components/PageLoader'
@@ -20,7 +22,7 @@ export function AuditLogPage() {
     <div>
       <PageHeader title="Audit log" description="Waived fees, changed sessions and attendance, and account changes, newest first" />
       {log.data.items.length === 0 ? (
-        <p className="text-muted-foreground">Nothing recorded yet.</p>
+        <EmptyState icon={History}>Nothing recorded yet.</EmptyState>
       ) : (
         <Table>
           <TableHeader>

@@ -59,7 +59,7 @@ export function DoorPage() {
   const [latest, ...earlier] = history
 
   return (
-    <div className="max-w-2xl space-y-4">
+    <div className="max-w-2xl space-y-6">
       <PageHeader
         title={s.courseName}
         description={`${formatDay(s.date)}, ${s.startTime}–${s.endTime}${s.hallName ? ` · ${s.hallName}` : ''}`}

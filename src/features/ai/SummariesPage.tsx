@@ -1,5 +1,7 @@
+import { Users } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
+import { EmptyState } from '@/components/EmptyState'
 import { FormError } from '@/components/FormError'
 import { PageHeader } from '@/components/PageHeader'
 import { PageLoader } from '@/components/PageLoader'
@@ -73,7 +75,7 @@ export function SummariesPage() {
   }
 
   return (
-    <div className="max-w-3xl space-y-4">
+    <div className="max-w-3xl space-y-6">
       <PageHeader
         title="Progress summaries"
         description={`${course.data.name} · ${formatMonth(month)}`}
@@ -131,7 +133,7 @@ export function SummariesPage() {
           ))}
         </ul>
       )}
-      {students.data.length === 0 && <p className="text-muted-foreground">No students in this class.</p>}
+      {students.data.length === 0 && <EmptyState icon={Users}>No students in this class.</EmptyState>}
       {students.data.map((s) => (
         <StudentSummary
           key={s.studentId}

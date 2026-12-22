@@ -1,5 +1,7 @@
+import { CalendarDays } from 'lucide-react'
+import { EmptyState } from '@/components/EmptyState'
 import { FormError } from '@/components/FormError'
-import { PageLoader } from '@/components/PageLoader'
+import { SectionLoader } from '@/components/PageLoader'
 import { formatDay } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { useUpcomingSessions } from '../api'
@@ -12,9 +14,9 @@ export function UpcomingSessions() {
   return (
     <section className="mt-6">
       <h2 className="mb-2 text-lg font-semibold">Next 2 weeks</h2>
-      {sessions.isPending && <PageLoader />}
+      {sessions.isPending && <SectionLoader />}
       <FormError error={sessions.error} />
-      {sessions.data?.length === 0 && <p className="text-muted-foreground">Nothing planned.</p>}
+      {sessions.data?.length === 0 && <EmptyState icon={CalendarDays}>Nothing planned.</EmptyState>}
       <ul className="divide-y text-sm">
         {sessions.data?.map((s) => (
           <li key={`${s.id}-${s.studentName}`} className="py-2">

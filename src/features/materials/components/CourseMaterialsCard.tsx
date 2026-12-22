@@ -1,6 +1,8 @@
+import { FolderOpen } from 'lucide-react'
 import { useState } from 'react'
+import { EmptyState } from '@/components/EmptyState'
 import { FormError } from '@/components/FormError'
-import { PageLoader } from '@/components/PageLoader'
+import { SectionLoader } from '@/components/PageLoader'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useCourseMaterials, useDeleteMaterial } from '../api'
@@ -26,9 +28,9 @@ export function CourseMaterialsCard({ courseId, canChange }: { courseId: number;
         )}
       </CardHeader>
       <CardContent className="space-y-2">
-        {materials.isPending && <PageLoader />}
+        {materials.isPending && <SectionLoader />}
         <FormError error={materials.error ?? remove.error} />
-        {materials.data?.length === 0 && <p className="text-sm text-muted-foreground">No materials yet.</p>}
+        {materials.data?.length === 0 && <EmptyState icon={FolderOpen} compact>No materials yet.</EmptyState>}
         {materials.data && (
           <MaterialList
             materials={materials.data}

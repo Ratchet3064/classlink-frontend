@@ -1,4 +1,6 @@
+import { ChartBar } from 'lucide-react'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { EmptyState } from '@/components/EmptyState'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { formatDate, formatPercent } from '@/lib/format'
@@ -18,7 +20,7 @@ export function ResultsCard({ results }: { results: OwnerDashboard['results'] })
       </CardHeader>
       <CardContent className="space-y-4">
         {results.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No marks in the last 6 months.</p>
+          <EmptyState icon={ChartBar} compact>No marks in the last 6 months.</EmptyState>
         ) : (
           <>
             <ResponsiveContainer width="100%" height={Math.max(120, bestFirst.length * 36 + 32)}>

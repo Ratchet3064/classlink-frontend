@@ -4,6 +4,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ApiError } from '@/lib/api'
+import { toast } from '@/lib/toast'
 import { useChangePassword, useCurrentUser } from './api'
 
 export function ChangePasswordPage() {
@@ -30,6 +31,7 @@ export function ChangePasswordPage() {
           setCurrentPassword('')
           setNewPassword('')
           setConfirmPassword('')
+          toast.success('Your password has been changed')
         },
       },
     )
@@ -83,11 +85,6 @@ export function ChangePasswordPage() {
               onChange={(e) => setConfirmPassword(e.target.value)}
               error={mismatch ? 'The passwords do not match' : undefined}
             />
-            {changePassword.isSuccess && (
-              <Alert>
-                <AlertDescription>Your password has been changed.</AlertDescription>
-              </Alert>
-            )}
             {changePassword.error && Object.keys(fieldErrors).length === 0 && (
               <Alert variant="destructive">
                 <AlertDescription>{changePassword.error.message}</AlertDescription>

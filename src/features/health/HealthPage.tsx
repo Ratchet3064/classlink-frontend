@@ -52,8 +52,8 @@ function StatusRow({ label, state }: { label: string; state: State }) {
     <div className="flex items-center justify-between">
       <span>{label}</span>
       {state === 'loading' && <Badge variant="secondary">Checking…</Badge>}
-      {state === 'up' && <Badge>Up</Badge>}
-      {state === 'down' && <Badge variant="destructive">Down</Badge>}
+      {state === 'up' && <Badge variant="good">Up</Badge>}
+      {state === 'down' && <Badge variant="bad">Down</Badge>}
     </div>
   )
 }
