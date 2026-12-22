@@ -8,6 +8,8 @@ const ACTION_LABELS: Record<string, string> = {
   ATTENDANCE_CHANGED: 'Attendance changed',
   USER_ACTIVATED: 'Account activated',
   USER_DEACTIVATED: 'Account deactivated',
+  MARK_CHANGED: 'Mark changed after release',
+  SETTINGS_CHANGED: 'Settings changed',
 }
 
 type Values = Record<string, unknown>
@@ -17,7 +19,7 @@ export function describeAction(entry: AuditLogEntry): string {
   return ACTION_LABELS[entry.action] ?? entry.action
 }
 
-/** What was changed: a person's name, or for a fee "RO-00001, Physics, December 2026, LKR 2,500.00". */
+/** What was changed: a person's name, or for a fee "RO-00001, Physics, December 2026, LKR 2,500.00", for a mark "RO-00001, Physics: Unit test 1". */
 export function describeSubject(entry: AuditLogEntry): string {
   if (entry.entityName) return entry.entityName
   if (entry.entityType === 'fee_invoice') {
@@ -32,6 +34,11 @@ export function describeSubject(entry: AuditLogEntry): string {
     const v = parse(entry.newValue)
     return `${v.student}, ${v.class}, ${formatDay(String(v.date))}`
   }
+  if (entry.entityType === 'mark') {
+    const v = parse(entry.newValue)
+    return `${v.student}, ${v.paper}`
+  }
+  if (entry.entityType === 'institute') return 'Institute settings'
   return `${entry.entityType} ${entry.entityId}`
 }
 

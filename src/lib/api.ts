@@ -5,6 +5,7 @@
  * - POST/PUT/DELETE send the CSRF token: the value of the XSRF-TOKEN cookie copied into the
  *   X-XSRF-TOKEN header. Other websites can't read our cookies, so they can't do this.
  * - Non-2xx responses become an ApiError (status, message and per-field messages).
+ * - Bodies are JSON, except FormData (file uploads): the browser then sets the multipart header itself.
  */
 
 export class ApiError extends Error {
@@ -42,15 +43,16 @@ async function csrfToken(): Promise<string> {
 }
 
 async function request<T>(method: Method, path: string, body?: unknown): Promise<T> {
+  const isForm = body instanceof FormData
   const headers: Record<string, string> = { Accept: 'application/json' }
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json'
   if (method !== 'GET') headers['X-XSRF-TOKEN'] = await csrfToken()
 
   const response = await fetch(`/api${path}`, {
     method,
     credentials: 'include',
     headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
+    body: isForm ? body : body !== undefined ? JSON.stringify(body) : undefined,
   })
 
   if (response.status === 204) return undefined as T
@@ -67,3 +69,5 @@ export const apiGet = <T>(path: string) => request<T>('GET', path)
 export const apiPost = <T>(path: string, body?: unknown) => request<T>('POST', path, body)
 export const apiPut = <T>(path: string, body?: unknown) => request<T>('PUT', path, body)
 export const apiDelete = <T>(path: string) => request<T>('DELETE', path)
+/** POST a file (and other form fields) as multipart/form-data. */
+export const apiUpload = <T>(path: string, form: FormData) => request<T>('POST', path, form)

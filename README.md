@@ -21,7 +21,7 @@ Project documentation for both repos lives in the backend repo's
 ## Tech
 
 React 19 · Vite · TypeScript · Tailwind CSS v4 · shadcn/ui · TanStack Query · React Router ·
-qrcode.react (QR code on the student card)
+qrcode.react (QR code on the student card) · Recharts (progress chart)
 
 ## Run locally
 
@@ -42,8 +42,12 @@ npm run dev
    session marks the rest absent. Sessions can be moved or cancelled, which students and parents see
    on their Timetable.
 6. Students and parents get notifications (bell in the top bar): absences, cancelled and moved
-   classes, overdue fees.
-7. http://localhost:5173/status shows whether the API and the database are up.
+   classes, overdue fees, released results.
+7. On a class's page the teacher (or owner) adds papers and types marks into the grid (blank =
+   absent), then presses Release results. Students and parents see them under My results; a
+   student's progress chart is linked from the grid. Materials (PDF, JPEG, PNG) are uploaded on the
+   same page and appear under Materials. The owner's Settings decide whether students see their rank.
+8. http://localhost:5173/status shows whether the API and the database are up.
 
 ## One app, two kinds of site
 
@@ -62,9 +66,10 @@ The hostname decides which pages exist (`src/routes/router.tsx`):
 | `/fees`, `/fees/collect`, `/receipts/:id` | owner, office staff |
 | `/my-fees` | students, parents |
 | `/sessions`, `/sessions/:id`, `/sessions/:id/door` | owner, office staff, teachers (only their own classes) |
-| `/my-attendance`, `/notifications` | students, parents |
+| `/papers/:id`, `/classes/:id/students/:studentId/results` | owner, office staff (read-only), teachers (only their own classes) |
+| `/my-attendance`, `/notifications`, `/my-results`, `/my-materials` | students, parents |
 | `/timetable` | teachers, students, parents |
-| `/staff`, `/audit-log` | owner |
+| `/staff`, `/audit-log`, `/settings` | owner |
 
 Inside an institute: unknown institute -> "Institute not found"; not logged in -> `/login`;
 logged in -> a layout with a menu that only shows items for the user's role.
@@ -100,7 +105,7 @@ Same origin in both cases, so there is no CORS, and the login cookie is sent aut
 src/
   App.tsx                    QueryClient + Router providers
   routes/                    router.tsx, InstituteGate, RequireAuth, RequireRole
-  lib/api.ts                 fetch wrapper for /api (CSRF, errors)
+  lib/api.ts                 fetch wrapper for /api (CSRF, errors, file upload)
   lib/tenant.ts              institute slug from the hostname, links between sites
   lib/queryClient.ts         TanStack Query setup (401 -> logged out)
   components/layout/         AppShell (top bar + menu), nav.ts (menu items per role)
@@ -119,6 +124,10 @@ src/
   features/attendance/       door screen, my attendance, a student's attendance card
   features/notifications/    bell (unread count every 60 s), notifications page
   features/audit/            the owner's audit log page
+  features/papers/           papers card on the class page, marks grid, release
+  features/results/          progress chart (Recharts), results card, my results
+  features/materials/        materials card with upload, my materials (downloads are plain links)
+  features/settings/         the owner's settings (show rank)
   features/timetable/        weekly timetable for teachers, students and parents
   types/api.ts               types of the backend's JSON
 ```

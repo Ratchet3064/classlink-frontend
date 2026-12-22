@@ -14,6 +14,8 @@ export const ROLE_LABELS: Record<Role, string> = {
 export type InstitutePublic = {
   slug: string
   name: string
+  /** Students and parents see their rank in class (the owner's setting). */
+  showRank: boolean
 }
 
 /** auth/dto/MeResponse.java. email is null for a student who logs in with their student code. */
@@ -350,7 +352,13 @@ export type CourseAttendance = {
 
 // ---- Notifications (notification/dto) ----
 
-export type NotificationType = 'ABSENT' | 'ABSENCE_CORRECTED' | 'FEES_OVERDUE' | 'SESSION_CANCELLED' | 'SESSION_MOVED'
+export type NotificationType =
+  | 'ABSENT'
+  | 'ABSENCE_CORRECTED'
+  | 'FEES_OVERDUE'
+  | 'SESSION_CANCELLED'
+  | 'SESSION_MOVED'
+  | 'RESULTS_RELEASED'
 
 /** notification/dto/NotificationResponse.java */
 export type AppNotification = {
@@ -361,3 +369,80 @@ export type AppNotification = {
   createdAt: string
   read: boolean
 }
+
+// ---- Papers, marks and results (exam/dto). Scores are in half marks; null = absent. ----
+
+/** exam/dto/PaperResponse.java. sat = students with a mark; average, highest, lowest are null when nobody sat. */
+export type Paper = {
+  id: number
+  courseId: number
+  courseName: string
+  title: string
+  heldOn: string
+  maxMarks: number
+  released: boolean
+  releasedAt: string | null
+  sat: number
+  average: number | null
+  highest: number | null
+  lowest: number | null
+}
+
+/** exam/dto/PaperRequest.java */
+export type PaperRequest = { title: string; heldOn: string; maxMarks: number }
+
+/** exam/dto/MarkRow.java */
+export type MarkRow = {
+  studentId: number
+  studentCode: string
+  studentName: string
+  score: number | null
+  feedback: string | null
+}
+
+/** exam/dto/MarksGrid.java */
+export type MarksGrid = { paper: Paper; rows: MarkRow[] }
+
+/** exam/dto/SaveMarksRequest.java */
+export type SaveMarksRequest = { marks: { studentId: number; score: number | null; feedback: string | null }[] }
+
+/** exam/dto/PaperResult.java. rank is null when absent or when ranks are not shown. */
+export type PaperResult = {
+  paperId: number
+  title: string
+  heldOn: string
+  maxMarks: number
+  released: boolean
+  score: number | null
+  percent: number | null
+  classAverage: number | null
+  classAveragePercent: number | null
+  rank: number | null
+  sat: number
+  feedback: string | null
+}
+
+/** exam/dto/CourseResults.java. papers oldest first. */
+export type CourseResults = {
+  courseId: number
+  courseName: string
+  studentId: number
+  studentName: string
+  papers: PaperResult[]
+}
+
+// ---- Materials (material/dto) ----
+
+/** material/dto/MaterialResponse.java */
+export type Material = {
+  id: number
+  courseId: number
+  title: string
+  fileName: string
+  contentType: string
+  sizeBytes: number
+  createdAt: string
+}
+
+/** material/dto/CourseMaterials.java */
+export type CourseMaterials = { courseId: number; courseName: string; materials: Material[] }

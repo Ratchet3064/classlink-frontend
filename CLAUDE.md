@@ -6,7 +6,7 @@ Design: `../classlink-backend/docs/architecture.md`.
 ## Stack
 
 React 19 · Vite · TypeScript · Tailwind CSS v4 · shadcn/ui · TanStack Query · React Router ·
-Recharts (from feat/reports) · oxlint.
+Recharts (charts, from feat/papers-marks) · oxlint.
 
 ## Commands
 
@@ -50,8 +50,8 @@ src/
 
 - **"Class" in the UI, `course` in code**: `features/courses`, `useCourses()`, `/api/courses`,
   `Course` type, but every label, heading and message says "Class".
-- **All HTTP goes through `lib/api.ts`** (`apiGet/apiPost/apiPut/apiDelete`) with relative
-  `/api/...` URLs. It adds the CSRF header for non-GET requests and throws `ApiError`
+- **All HTTP goes through `lib/api.ts`** (`apiGet/apiPost/apiPut/apiDelete`, `apiUpload` for
+  files) with relative `/api/...` URLs. It adds the CSRF header for non-GET requests and throws `ApiError`
   (`status`, `message`, `fieldErrors`). Never call `fetch` in components, never hard-code a host;
   build links to other sites with `institutePageUrl()` / `platformPageUrl()` from `lib/tenant.ts`. The cookie is httpOnly: the frontend never reads or stores
   the token, and nothing auth-related goes in localStorage.
@@ -88,6 +88,10 @@ src/
 - Paged tables: `<Pager data={page} onChange={setPage} />`.
 - New audit actions need a label in `features/audit/describe.ts`.
 - New notification types need a page in `features/notifications/links.ts`.
+- Downloads (materials) are plain `<a href="/api/...">` links: same origin, so the login cookie goes
+  with them and the backend checks who may download.
+- Charts: Recharts, one axis, colors from `index.css` (`--series-1` for the main line, gray dashed for
+  context such as a class average); always with a table or list of the same numbers next to it.
 - `VITE_*` env vars are public (baked into the build). Never put secrets in them.
 
 ## Deployment

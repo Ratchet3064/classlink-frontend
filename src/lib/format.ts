@@ -60,3 +60,19 @@ export function formatDay(date: string): string {
   const weekday = new Date(`${date}T00:00:00`).toLocaleDateString('en-GB', { weekday: 'short' })
   return `${weekday}, ${formatDate(date)}`
 }
+
+/** A mark: 41 -> "41", 41.5 -> "41.5"; null (did not sit) -> "Absent". */
+export function formatScore(score: number | null): string {
+  return score === null ? 'Absent' : String(score)
+}
+
+/** 82.5 -> "82.5%"; null -> "–". */
+export function formatPercent(percent: number | null): string {
+  return percent === null ? '–' : `${percent}%`
+}
+
+/** 2_400_000 -> "2.3 MB", 52_000 -> "51 KB" */
+export function formatFileSize(bytes: number): string {
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`
+}

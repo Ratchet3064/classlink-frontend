@@ -38,16 +38,19 @@ export function DashboardPage() {
 
 const DESCRIPTIONS: Record<string, string> = {
   '/students': 'Register students, link parents, enrol in classes, print cards',
-  '/classes': 'Classes, teachers, timetables and fees',
+  '/classes': 'Classes, timetables, papers, marks and materials',
   '/sessions': 'Today at the institute: door screen, attendance, moved and cancelled classes',
   '/my-attendance': 'Which classes were attended',
+  '/my-results': 'Marks, class averages and feedback',
+  '/my-materials': 'Notes and papers from the teachers',
   '/timetable': 'Your classes each week',
   '/fees': 'Who has paid and who has not, month by month',
   '/fees/collect': 'Take a payment and print the receipt',
   '/my-fees': 'Paid and unpaid class fees',
-  '/notifications': 'Absences, cancelled and moved classes, overdue fees',
+  '/notifications': 'Absences, results, cancelled and moved classes, overdue fees',
   '/halls': 'Rooms where classes are held',
   '/staff': 'Office staff and teacher accounts',
   '/audit-log': 'Who changed what, when and why',
+  '/settings': 'What students and parents see',
   '/account/password': 'Change your password',
 }

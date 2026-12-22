@@ -7,6 +7,8 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useCurrentUser } from '@/features/auth/api'
+import { CourseMaterialsCard } from '@/features/materials/components/CourseMaterialsCard'
+import { CoursePapersCard } from '@/features/papers/components/CoursePapersCard'
 import { CourseSessionsCard } from '@/features/sessions/components/CourseSessionsCard'
 import { formatDate, formatMoney, formatSlot } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -20,6 +22,8 @@ export function CourseDetailPage() {
   const students = useCourseStudents(id)
   const setActive = useSetCourseActive()
   const canEdit = me.role === 'OWNER' || me.role === 'STAFF'
+  // Papers, marks and materials: the owner and the class's teacher. Office staff only look.
+  const canTeach = me.role === 'OWNER' || me.role === 'TEACHER'
 
   if (course.isPending) return <PageLoader />
   if (course.isError) return <FormError error={course.error} />
@@ -70,6 +74,11 @@ export function CourseDetailPage() {
       </Card>
 
       <CourseSessionsCard courseId={id} />
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <CoursePapersCard courseId={id} canChange={canTeach} />
+        <CourseMaterialsCard courseId={id} canChange={canTeach} />
+      </div>
 
       <Card>
         <CardHeader>
