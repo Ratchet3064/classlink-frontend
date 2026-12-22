@@ -27,10 +27,13 @@ The backend must be running on :8080. Vite proxies `/api` to it and keeps the Ho
 src/
 ├── main.tsx, App.tsx      providers (QueryClient, Router)
 ├── routes/                router.tsx, RequireAuth.tsx, RequireRole.tsx
-├── lib/                   api.ts, queryClient.ts, tenant.ts, format.ts, utils.ts (cn)
+├── lib/                   api.ts, queryClient.ts, tenant.ts, format.ts, utils.ts (cn), theme.ts, toast.ts
 ├── components/ui/         shadcn/ui (generated; edit only when needed)
-├── components/layout/     AppShell (top bar + menu), nav.ts (menu items per role)
-├── components/            FormField, SelectField, FormError, PageHeader, PageLoader, Pager
+├── components/layout/     AppShell (top bar, sidebar, phone sheet, user menu), nav.ts (groups and
+│                          items per role), ThemeControls (sun/moon button)
+├── components/            FormField, PasswordField, SelectField, FormError, PageHeader, PageLoader
+│                          (+ SectionLoader), Spinner, Pager, StatCard, EmptyState, TableBox, Logo,
+│                          BrandBackdrop, Toaster
 ├── features/<name>/       api.ts (query/mutation hooks), XxxPage.tsx, components/
 └── types/                 shared API types
 ```
@@ -90,7 +93,7 @@ src/
 - New notification types need a page in `features/notifications/links.ts`.
 - Downloads (materials) are plain `<a href="/api/...">` links: same origin, so the login cookie goes
   with them and the backend checks who may download.
-- Charts: Recharts, one axis, colors from `index.css` (`--series-1` for the main line, gray dashed for
+- Charts: Recharts, one axis, colors from `index.css` (`--series-1`, the text colour, for the main line; gray dashed for
   context such as a class average); always with a table or list of the same numbers next to it.
   One series per chart (no palette of class colors); per-class figures go in the table. Tooltips use
   `features/reports/components/ChartTooltip`.
@@ -104,6 +107,29 @@ src/
   page shows the `demoLogins` as buttons; the password page is disabled (the backend refuses anyway).
   The demo logins and password come from the backend, never hard-coded in the frontend.
 - `VITE_*` env vars are public (baked into the build). Never put secrets in them.
+
+## Look and theme (from feat/ui-polish)
+
+- **Black and white; colour only for status.** Use theme tokens (`bg-card`, `text-muted-foreground`,
+  `bg-primary`, ...), never Tailwind colours like `text-red-600`. Status: `text-status-good|warn|bad`,
+  `bg-status-*-soft`, or `<Badge variant="good|warn|bad">`. `destructive` is for errors only (form
+  errors, failed requests). The one exception is `DoorPage`'s fixed green/amber/red `TONES`.
+- **Dark mode** works through the tokens: `lib/theme.ts` (`useTheme`, `setTheme`) puts `class="dark"` on
+  `<html>`; the same rule is copied in the script in `index.html` (keep both in step). Print is always
+  light (the `.dark` tokens are inside `@media screen`). Print pages give their own box `bg-white text-black`.
+- **Dot grid:** `bg-dot-grid` (login, sign-up) and `bg-dot-grid bg-dot-grid-faint` (AppShell's `<main>`).
+  Anything with content on a page sits on a solid surface: a `Card`, `StatCard`, `TableBox` (a table
+  straight on a page), `EmptyState` or `bg-card`. Only `PageHeader` and section `h2` headings sit on the
+  dots. Inputs, selects and outline buttons are already solid.
+- **Page rhythm:** page root `space-y-6`; grids `gap-4`; `PageHeader` for every page title.
+- **Loading:** a page that waits for its data returns `<PageLoader />` (page-shaped skeleton); a part of
+  a page uses `<SectionLoader />`.
+- **Empty lists:** `<EmptyState icon={...}>No ... yet.</EmptyState>` on a page, `compact` inside a card.
+- **Saved:** `toast.success('Marks saved')` from `lib/toast.ts` in the mutation's `onSuccess`. Errors stay
+  next to their form (`FormError`), never in a toast.
+- **Sidebar:** new pages go in a group in `nav.ts` (`null` title, Teaching, Money, Admin).
+- **Logo:** `<Logo />` (wordmark) or `<Logo variant="mark" />`; size it with a text size. It uses
+  `currentColor`. Icon files are in `public/brand/`.
 
 ## Deployment
 
@@ -188,4 +214,5 @@ demo-class-link/                  plain folder, NOT a git repo
 
 `feat/setup` -> `feat/auth-tenancy` -> `feat/classes-students` -> `feat/fees` ->
 `feat/attendance` -> `feat/notifications` -> `feat/papers-marks` -> `feat/reports` ->
-`feat/ai` -> `feat/demo-data`. All touch both repos. Details in `spec.md` section 9.
+`feat/ai` -> `feat/demo-data` -> `feat/ui-polish`. All touch both repos (`feat/ui-polish` only the
+backend's docs). Details in `spec.md` section 9.
