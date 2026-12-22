@@ -3,9 +3,23 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 
-@custom-variant dark (&:is(.dark *));
+/* Dark mode only on screen: printing (receipts, paper drafts, student cards) is always light. */
+@custom-variant dark {
+    @media screen {
+        &:is(.dark *) {
+            @slot;
+        }
+    }
+}
 
 @theme inline {
+    /* Colour is only for status; everything else is grayscale. */
+    --color-status-good: var(--status-good);
+    --color-status-good-soft: var(--status-good-soft);
+    --color-status-warn: var(--status-warn);
+    --color-status-warn-soft: var(--status-warn-soft);
+    --color-status-bad: var(--status-bad);
+    --color-status-bad-soft: var(--status-bad-soft);
     --font-heading: var(--font-sans);
     --font-sans: 'Geist Variable', sans-serif;
     --color-sidebar-ring: var(--sidebar-ring);
@@ -72,8 +86,18 @@
     --chart-3: oklch(0.439 0 0);
     --chart-4: oklch(0.371 0 0);
     --chart-5: oklch(0.269 0 0);
-    /* The student's own line in the progress chart (the class average is a gray dashed line). */
-    --series-1: #257de0;
+    /* The main series of every chart (grayscale; the class average is a gray dashed line). */
+    --series-1: oklch(0.205 0 0);
+    /* Status colours: the only colour in the app. */
+    --status-good: oklch(0.5 0.13 150);
+    --status-good-soft: oklch(0.96 0.03 150);
+    --status-warn: oklch(0.55 0.13 65);
+    --status-warn-soft: oklch(0.97 0.04 85);
+    --status-bad: oklch(0.55 0.2 27);
+    --status-bad-soft: oklch(0.96 0.025 27);
+    /* The dot grid behind pages: stronger on the login page, barely there behind the app's cards. */
+    --dot-grid: oklch(0.86 0 0);
+    --dot-grid-faint: oklch(0.9 0 0);
     --radius: 0.625rem;
     --sidebar: oklch(0.985 0 0);
     --sidebar-foreground: oklch(0.145 0 0);
@@ -85,6 +109,8 @@
     --sidebar-ring: oklch(0.708 0 0);
 }
 
+/* On screen only, like the dark: variant above, so print always uses the light values. */
+@media screen {
 .dark {
     --background: oklch(0.145 0 0);
     --foreground: oklch(0.985 0 0);
@@ -109,20 +135,57 @@
     --chart-3: oklch(0.439 0 0);
     --chart-4: oklch(0.371 0 0);
     --chart-5: oklch(0.269 0 0);
-    --series-1: #338ced;
+    --series-1: oklch(0.922 0 0);
+    /* Softer status colours in the dark. */
+    --status-good: oklch(0.76 0.11 150);
+    --status-good-soft: oklch(0.29 0.04 150);
+    --status-warn: oklch(0.82 0.11 80);
+    --status-warn-soft: oklch(0.3 0.045 75);
+    --status-bad: oklch(0.73 0.14 25);
+    --status-bad-soft: oklch(0.3 0.05 25);
+    --dot-grid: oklch(0.3 0 0);
+    --dot-grid-faint: oklch(0.24 0 0);
     --sidebar: oklch(0.205 0 0);
     --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
+    --sidebar-primary: oklch(0.922 0 0);
     --sidebar-primary-foreground: oklch(0.985 0 0);
     --sidebar-accent: oklch(0.269 0 0);
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.556 0 0);
 }
+}
+
+/*
+ * The faint dot grid behind the login page and the app's content area. Cards, tables and charts sit on
+ * a solid bg-card on top of it, so dots never show behind text. Remove the class to switch it off.
+ * "fixed" keeps the dots still while the content scrolls.
+ */
+@utility bg-dot-grid {
+    background-color: var(--background);
+    background-image: radial-gradient(circle, var(--dot-grid) 1px, transparent 1.25px);
+    background-size: 16px 16px;
+    background-attachment: fixed;
+}
+
+/* The app's even fainter version: add next to bg-dot-grid. */
+@utility bg-dot-grid-faint {
+    --dot-grid: var(--dot-grid-faint);
+}
+
+@media print {
+    .bg-dot-grid {
+        background: none;
+    }
+}
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
+    }
+  /* A clear focus ring for keyboard users on anything that doesn't draw its own. */
+  :where(a, button, [role="button"], summary, [tabindex]):focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
     }
   body {
     @apply bg-background text-foreground;
