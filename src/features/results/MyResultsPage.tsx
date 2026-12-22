@@ -6,6 +6,7 @@ import { useCurrentUser } from '@/features/auth/api'
 import { formatDate, formatPercent, formatScore } from '@/lib/format'
 import { useMyResults } from './api'
 import { ProgressChart } from './components/ProgressChart'
+import { TeacherSummaries } from './components/TeacherSummaries'
 import { rankText } from './components/progress'
 
 /** Released results per class: the student's own, or each child's for a parent. Made for a phone. */
@@ -15,13 +16,17 @@ export function MyResultsPage() {
 
   if (results.isPending) return <PageLoader />
   if (results.isError) return <FormError error={results.error} />
-  const withPapers = results.data.filter((c) => c.papers.length > 0)
+  const withPapers = results.data.filter((c) => c.papers.length > 0 || c.summaries.length > 0)
 
   return (
     <div className="max-w-2xl space-y-3">
       <PageHeader
         title="My results"
-        description={me.role === 'PARENT' ? "Your children's marks, once the teacher releases them" : 'Your marks, once the teacher releases them'}
+        description={
+          me.role === 'PARENT'
+            ? "Your children's marks and the teacher's monthly summaries"
+            : "Your marks and the teacher's monthly summaries"
+        }
       />
       {withPapers.length === 0 && <p className="text-muted-foreground">No results yet.</p>}
       {withPapers.map((c) => (
@@ -31,6 +36,7 @@ export function MyResultsPage() {
             {me.role === 'PARENT' && <CardDescription>For {c.studentName}</CardDescription>}
           </CardHeader>
           <CardContent className="space-y-3">
+            {c.summaries.length > 0 && <TeacherSummaries summaries={c.summaries} />}
             {c.papers.length >= 2 && <ProgressChart papers={c.papers} studentName={c.studentName} height={200} />}
             <ul className="divide-y text-sm">
               {[...c.papers].reverse().map((p) => (

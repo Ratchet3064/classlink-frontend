@@ -1,5 +1,9 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 import { AppShell } from '@/components/layout/AppShell'
+import { AtRiskPage } from '@/features/ai/AtRiskPage'
+import { PaperDraftPrintPage } from '@/features/ai/PaperDraftPrintPage'
+import { PaperDraftsPage } from '@/features/ai/PaperDraftsPage'
+import { SummariesPage } from '@/features/ai/SummariesPage'
 import { AuditLogPage } from '@/features/audit/AuditLogPage'
 import { MyAttendancePage } from '@/features/attendance/MyAttendancePage'
 import { ChangePasswordPage } from '@/features/auth/ChangePasswordPage'
@@ -85,6 +89,16 @@ const instituteRoutes: RouteObject[] = [
                   { path: '/sessions/:id/door', element: <DoorPage /> },
                   { path: '/papers/:id', element: <PaperPage /> },
                   { path: '/classes/:id/students/:studentId/results', element: <StudentProgressPage /> },
+                  { path: '/at-risk', element: <AtRiskPage /> },
+                ],
+              },
+              {
+                // AI drafts for a class: the owner and the class's teacher (the backend checks the class).
+                element: <RequireRole roles={['OWNER', 'TEACHER']} />,
+                children: [
+                  { path: '/classes/:id/summaries', element: <SummariesPage /> },
+                  { path: '/classes/:id/paper-drafts', element: <PaperDraftsPage /> },
+                  { path: '/paper-drafts/:id/print', element: <PaperDraftPrintPage /> },
                 ],
               },
               {

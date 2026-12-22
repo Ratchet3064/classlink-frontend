@@ -14,6 +14,7 @@ import {
   LayoutDashboard,
   School,
   Settings,
+  TriangleAlert,
   UsersRound,
   type LucideIcon,
 } from 'lucide-react'
@@ -37,6 +38,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/students', label: 'Students', icon: GraduationCap, roles: ['OWNER', 'STAFF'] },
   { to: '/classes', label: 'Classes', icon: School, roles: ['OWNER', 'STAFF', 'TEACHER'] },
   { to: '/sessions', label: 'Sessions', icon: CalendarClock, roles: ['OWNER', 'STAFF', 'TEACHER'] },
+  { to: '/at-risk', label: 'At-risk students', icon: TriangleAlert, roles: ['OWNER', 'STAFF', 'TEACHER'] },
   { to: '/timetable', label: 'Timetable', icon: CalendarDays, roles: ['TEACHER', 'STUDENT', 'PARENT'] },
   { to: '/my-attendance', label: 'My attendance', icon: CalendarCheck, roles: ['STUDENT', 'PARENT'] },
   { to: '/my-results', label: 'My results', icon: Award, roles: ['STUDENT', 'PARENT'] },

@@ -1,11 +1,14 @@
+import { Sparkles } from 'lucide-react'
 import { useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Link } from 'react-router'
 import { FormError } from '@/components/FormError'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { useAiStatus, useDraftFeedback } from '@/features/ai/api'
+import { FeedbackSuggestionDialog } from '@/features/ai/components/FeedbackSuggestionDialog'
 import { formatScore } from '@/lib/format'
-import type { MarksGrid } from '@/types/api'
+import type { AiDraft, MarksGrid } from '@/types/api'
 import { draftsOf, hasChanges, requestOf, type MarkDraft } from './marksForm'
 
 type Props = {
@@ -22,11 +25,22 @@ type Props = {
  * The marks grid: one row per student. A blank score means the student did not sit the paper.
  * Enter moves to the next student's score, so marks can be typed straight down the list.
  * The page gives this a new key after every save, so it starts again from the saved marks.
+ * A student with a saved mark gets a "Suggest" button: the AI drafts feedback the teacher can use.
  */
 export function MarksTable({ grid, readOnly, saving, releasing, error, onSave, onRelease }: Props) {
   const { paper, rows } = grid
   const [drafts, setDrafts] = useState<MarkDraft[]>(() => draftsOf(rows))
   const changed = hasChanges(drafts, rows)
+  const ai = useAiStatus()
+  const draftFeedback = useDraftFeedback()
+  const [suggestion, setSuggestion] = useState<{ index: number; draft: AiDraft } | null>(null)
+
+  function suggest(index: number) {
+    draftFeedback.mutate(
+      { paperId: paper.id, studentId: rows[index].studentId },
+      { onSuccess: (draft) => setSuggestion({ index, draft }) },
+    )
+  }
 
   function change(index: number, field: 'score' | 'feedback', value: string) {
     setDrafts((current) => current.map((d, i) => (i === index ? { ...d, [field]: value } : d)))
@@ -93,22 +107,48 @@ export function MarksTable({ grid, readOnly, saving, releasing, error, onSave, o
                 {readOnly ? (
                   <span className="text-muted-foreground">{row.feedback}</span>
                 ) : (
-                  <Input
-                    aria-label={`Feedback for ${row.studentName}`}
-                    maxLength={1000}
-                    placeholder={drafts[index].score.trim() === '' ? '' : 'Optional'}
-                    disabled={drafts[index].score.trim() === ''}
-                    value={drafts[index].feedback}
-                    onChange={(e) => change(index, 'feedback', e.target.value)}
-                    onKeyDown={(e) => nextRowOnEnter(e, index)}
-                  />
+                  <div className="flex gap-1">
+                    <Input
+                      aria-label={`Feedback for ${row.studentName}`}
+                      maxLength={1000}
+                      placeholder={drafts[index].score.trim() === '' ? '' : 'Optional'}
+                      disabled={drafts[index].score.trim() === ''}
+                      value={drafts[index].feedback}
+                      onChange={(e) => change(index, 'feedback', e.target.value)}
+                      onKeyDown={(e) => nextRowOnEnter(e, index)}
+                    />
+                    {row.score !== null && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        aria-label={`Suggest feedback for ${row.studentName}`}
+                        title={ai.data?.available ? 'Suggest feedback (AI)' : 'AI is not set up'}
+                        disabled={!ai.data?.available || draftFeedback.isPending}
+                        onClick={() => suggest(index)}
+                      >
+                        <Sparkles />
+                      </Button>
+                    )}
+                  </div>
                 )}
               </TableCell>
             </TableRow>
           ))}
         </TableBody>
       </Table>
-      <FormError error={error} />
+      <FormError error={error ?? draftFeedback.error} />
+      {draftFeedback.isPending && <p className="text-sm text-muted-foreground">Writing a suggestion…</p>}
+      {suggestion && (
+        <FeedbackSuggestionDialog
+          draft={suggestion.draft}
+          onUse={(text) => {
+            change(suggestion.index, 'feedback', text)
+            setSuggestion(null)
+          }}
+          onClose={() => setSuggestion(null)}
+        />
+      )}
       {!readOnly && (
         <div className="flex flex-wrap items-center gap-2">
           <Button type="submit" disabled={saving || !changed}>
