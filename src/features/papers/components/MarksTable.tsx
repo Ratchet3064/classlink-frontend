@@ -5,7 +5,9 @@ import { FormError } from '@/components/FormError'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { aiOffReason } from '@/features/ai/aiStatus'
 import { useAiStatus, useDraftFeedback } from '@/features/ai/api'
+import { AiError } from '@/features/ai/components/AiError'
 import { FeedbackSuggestionDialog } from '@/features/ai/components/FeedbackSuggestionDialog'
 import { formatScore } from '@/lib/format'
 import type { AiDraft, MarksGrid } from '@/types/api'
@@ -123,8 +125,8 @@ export function MarksTable({ grid, readOnly, saving, releasing, error, onSave, o
                         variant="outline"
                         size="icon"
                         aria-label={`Suggest feedback for ${row.studentName}`}
-                        title={ai.data?.available ? 'Suggest feedback (AI)' : 'AI is not set up'}
-                        disabled={!ai.data?.available || draftFeedback.isPending}
+                        title={aiOffReason(ai.data) ?? 'Suggest feedback (AI)'}
+                        disabled={aiOffReason(ai.data) !== null || draftFeedback.isPending}
                         onClick={() => suggest(index)}
                       >
                         <Sparkles />
@@ -137,7 +139,8 @@ export function MarksTable({ grid, readOnly, saving, releasing, error, onSave, o
           ))}
         </TableBody>
       </Table>
-      <FormError error={error ?? draftFeedback.error} />
+      <FormError error={error} />
+      <AiError error={draftFeedback.error} />
       {draftFeedback.isPending && <p className="text-sm text-muted-foreground">Writing a suggestion…</p>}
       {suggestion && (
         <FeedbackSuggestionDialog

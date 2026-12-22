@@ -95,10 +95,14 @@ src/
   One series per chart (no palette of class colors); per-class figures go in the table. Tooltips use
   `features/reports/components/ChartTooltip`.
 - AI text (`features/ai`): show it with `AiBadge` until a teacher approves it, edit drafts with
-  `DraftEditor`, and disable AI buttons when `useAiStatus()` says unavailable (`AiStatusNote` explains
-  why). Nothing AI-written is saved anywhere else without a human action (e.g. "Use" fills the
+  `DraftEditor`, and disable AI buttons when `aiOffReason(useAiStatus().data)` gives a reason (no key, or
+  today's limit reached; `AiStatusNote` explains why). Show AI request errors with `AiError` (a calm note for
+  503/429/502/504, a red error otherwise). Pre-written demo texts (`demoExample`) get `DemoExampleBadge`. Nothing AI-written is saved anywhere else without a human action (e.g. "Use" fills the
   feedback box; the teacher still presses Save marks). Students and parents only see approved text
   from their normal API responses.
+- Demo institutes (`institute.demo`, from `useInstitute()` or `useCurrentUser().institute`): the login
+  page shows the `demoLogins` as buttons; the password page is disabled (the backend refuses anyway).
+  The demo logins and password come from the backend, never hard-coded in the frontend.
 - `VITE_*` env vars are public (baked into the build). Never put secrets in them.
 
 ## Deployment

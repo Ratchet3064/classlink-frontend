@@ -8,8 +8,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { useCurrentUser } from '@/features/auth/api'
 import { formatDateTime } from '@/lib/format'
 import type { AtRiskStudent } from '@/types/api'
+import { aiOffReason } from './aiStatus'
 import { useAiStatus, useAtRisk, useExplainRisk } from './api'
 import { AiBadge } from './components/AiBadge'
+import { AiError } from './components/AiError'
 import { AiStatusNote } from './components/AiStatusNote'
 
 /**
@@ -50,7 +52,7 @@ export function AtRiskPage() {
 function StudentCard({ student: s, canOpenStudent }: { student: AtRiskStudent; canOpenStudent: boolean }) {
   const ai = useAiStatus()
   const explain = useExplainRisk()
-  const aiOff = !ai.data?.available
+  const aiOff = aiOffReason(ai.data)
 
   return (
     <Card size="sm">
@@ -84,13 +86,13 @@ function StudentCard({ student: s, canOpenStudent }: { student: AtRiskStudent; c
             <p className="whitespace-pre-line">{s.explanation.content}</p>
           </div>
         )}
-        <FormError error={explain.error} />
+        <AiError error={explain.error} />
         <Button
           type="button"
           size="sm"
           variant="outline"
-          disabled={aiOff || explain.isPending}
-          title={aiOff ? 'AI is not set up' : undefined}
+          disabled={aiOff !== null || explain.isPending}
+          title={aiOff ?? undefined}
           onClick={() => explain.mutate(s.studentId)}
         >
           {explain.isPending ? 'Writing…' : s.explanation ? 'Explain again' : 'Explain with AI'}

@@ -8,13 +8,15 @@ import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useCourse, useCourseStudents } from '@/features/courses/api'
-import { ApiError } from '@/lib/api'
 import { currentMonth, formatDateTime, formatMonth } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { AiDraft, CourseStudent } from '@/types/api'
+import { aiOffReason, isAiNotice } from './aiStatus'
 import { useAiStatus, useCourseDrafts, useDraftSummary } from './api'
 import { AiBadge } from './components/AiBadge'
+import { AiError } from './components/AiError'
 import { AiStatusNote } from './components/AiStatusNote'
+import { DemoExampleBadge } from './components/DemoExampleBadge'
 import { DraftEditor } from './components/DraftEditor'
 import { currentDraftByStudent, recentMonths, summaryFactLines } from './drafts'
 
@@ -34,6 +36,7 @@ export function SummariesPage() {
   const draftSummary = useDraftSummary()
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null)
   const [problems, setProblems] = useState<string[]>([])
+  const [stoppedBy, setStoppedBy] = useState<Error | null>(null)
   const stop = useRef(false)
 
   if (course.isPending || students.isPending || drafts.isPending) return <PageLoader />
@@ -49,15 +52,20 @@ export function SummariesPage() {
   async function draftAll(list: CourseStudent[]) {
     stop.current = false
     setProblems([])
+    setStoppedBy(null)
     setProgress({ done: 0, total: list.length })
     for (const [i, s] of list.entries()) {
       if (stop.current) break
       try {
         await draftSummary.mutateAsync({ courseId, studentId: s.studentId, month })
       } catch (error) {
+        // No AI, today's AI limit reached or too slow: say so once and stop, there's no point going on.
+        if (isAiNotice(error)) {
+          setStoppedBy(error)
+          break
+        }
         const message = error instanceof Error ? error.message : 'Failed'
         setProblems((current) => [...current, `${s.fullName}: ${message}`])
-        if (error instanceof ApiError && error.status === 503) break // the AI is down: no point going on
       }
       setProgress({ done: i + 1, total: list.length })
     }
@@ -102,7 +110,11 @@ export function SummariesPage() {
             </Button>
           </>
         ) : (
-          <Button type="button" disabled={!ai.data?.available || missing.length === 0} onClick={() => draftAll(missing)}>
+          <Button
+            type="button"
+            disabled={aiOffReason(ai.data) !== null || missing.length === 0}
+            onClick={() => draftAll(missing)}
+          >
             Draft summaries ({missing.length})
           </Button>
         )}
@@ -111,6 +123,7 @@ export function SummariesPage() {
         Each summary is written from that student's attendance in closed sessions and their released papers of the
         month. Check it against the facts, edit it, then approve it: only then do the student and parent see it.
       </p>
+      <AiError error={stoppedBy} />
       {problems.length > 0 && (
         <ul className="space-y-0.5 text-sm text-destructive">
           {problems.map((p) => (
@@ -151,11 +164,12 @@ function StudentSummary({
           {student.fullName}
           {draft?.status === 'DRAFT' && <AiBadge />}
           {draft?.status === 'APPROVED' && <Badge>Approved</Badge>}
+          {draft?.demoExample && <DemoExampleBadge />}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         {!draft && (
-          <Button type="button" size="sm" variant="outline" disabled={busy || !ai.data?.available} onClick={onDraft}>
+          <Button type="button" size="sm" variant="outline" disabled={busy || aiOffReason(ai.data) !== null} onClick={onDraft}>
             Draft with AI
           </Button>
         )}
