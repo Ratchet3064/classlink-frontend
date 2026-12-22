@@ -32,6 +32,8 @@ npm install
 npm run dev
 ```
 
+0. Quickest: start the backend with `APP_DEMO_DATA=true` and open http://vertex.localhost:5173: the
+   login page has a button for each role (see the backend README, "Demo institutes").
 1. Open the platform site http://localhost:5173 and register an institute (e.g. slug `royal`).
 2. Open http://royal.localhost:5173 (browsers send `*.localhost` to your own machine) and log in.
 3. As the owner add staff and teachers (Staff), halls, and classes; staff register students
@@ -115,7 +117,7 @@ src/
   components/FormField.tsx   label + input + error (SelectField: the same for drop-downs)
   components/FormError.tsx   a failed request's message in a red box
   components/ui/             shadcn/ui components
-  features/auth/             login, change password, useMe()
+  features/auth/             login (with one-click demo logins on demo institutes), change password, useMe()
   features/signup/           landing page + institute sign-up
   features/dashboard/        welcome + quick links per role (the owner also gets the reports)
   features/staff/            staff and teacher accounts, reset password

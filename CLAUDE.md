@@ -99,6 +99,9 @@ src/
   why). Nothing AI-written is saved anywhere else without a human action (e.g. "Use" fills the
   feedback box; the teacher still presses Save marks). Students and parents only see approved text
   from their normal API responses.
+- Demo institutes (`institute.demo`, from `useInstitute()` or `useCurrentUser().institute`): the login
+  page shows the `demoLogins` as buttons; the password page is disabled (the backend refuses anyway).
+  The demo logins and password come from the backend, never hard-coded in the frontend.
 - `VITE_*` env vars are public (baked into the build). Never put secrets in them.
 
 ## Deployment
