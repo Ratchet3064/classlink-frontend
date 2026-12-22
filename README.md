@@ -132,6 +132,8 @@ src/
   features/settings/         the owner's settings (show rank)
   features/reports/          the owner's reports on the home page (tiles, income, unpaid, attendance, results)
   features/timetable/        weekly timetable for teachers, students and parents
+  features/ai/               at-risk students, progress summaries, paper drafts (+ print), feedback
+                             suggestions in the marks grid; buttons are disabled when AI is not set up
   types/api.ts               types of the backend's JSON
 ```
 
