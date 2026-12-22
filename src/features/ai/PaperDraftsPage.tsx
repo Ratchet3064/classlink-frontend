@@ -12,9 +12,12 @@ import { fieldErrorsOf } from '@/lib/api'
 import { formatDateTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { AiDraft } from '@/types/api'
+import { aiOffReason } from './aiStatus'
 import { useAiStatus, useCourseDrafts, useDraftPaper } from './api'
 import { AiBadge } from './components/AiBadge'
+import { AiError } from './components/AiError'
 import { AiStatusNote } from './components/AiStatusNote'
+import { DemoExampleBadge } from './components/DemoExampleBadge'
 import { DraftEditor } from './components/DraftEditor'
 
 /**
@@ -116,9 +119,9 @@ function NewPaperDraft({ courseId }: { courseId: number }) {
             onChange={(e) => setNotes(e.target.value)}
             error={errors.notes}
           />
-          <FormError error={draftPaper.error} />
+          <AiError error={draftPaper.error} />
           <div className="flex flex-wrap items-center gap-3">
-            <Button type="submit" disabled={!ai.data?.available || draftPaper.isPending}>
+            <Button type="submit" disabled={aiOffReason(ai.data) !== null || draftPaper.isPending}>
               {draftPaper.isPending ? 'Writing the paper…' : 'Draft paper'}
             </Button>
             {draftPaper.isPending && (
@@ -140,6 +143,7 @@ function PaperDraftCard({ draft, open }: { draft: AiDraft; open: boolean }) {
             <span className="font-medium">{draft.title}</span>
             {draft.status === 'DRAFT' && <AiBadge />}
             {draft.status === 'APPROVED' && <Badge>Approved</Badge>}
+            {draft.demoExample && <DemoExampleBadge />}
             {draft.status === 'REJECTED' && <Badge variant="outline">Rejected</Badge>}
             <span className="text-xs text-muted-foreground">{formatDateTime(draft.createdAt)}</span>
           </span>

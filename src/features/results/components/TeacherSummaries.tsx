@@ -1,3 +1,4 @@
+import { DemoExampleBadge } from '@/features/ai/components/DemoExampleBadge'
 import { formatMonth } from '@/lib/format'
 import type { CourseResults } from '@/types/api'
 
@@ -9,7 +10,10 @@ export function TeacherSummaries({ summaries }: { summaries: CourseResults['summ
   const [latest, ...earlier] = summaries
   return (
     <div className="space-y-2 rounded-lg bg-muted p-3">
-      <p className="font-medium">Teacher's summary for {formatMonth(latest.month)}</p>
+      <p className="flex flex-wrap items-center gap-2 font-medium">
+        Teacher's summary for {formatMonth(latest.month)}
+        {latest.demoExample && <DemoExampleBadge />}
+      </p>
       <p className="whitespace-pre-line">{latest.content}</p>
       {earlier.length > 0 && (
         <details>

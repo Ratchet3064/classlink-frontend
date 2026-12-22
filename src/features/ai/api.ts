@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiGet, apiPost, apiPut } from '@/lib/api'
 import type { AiDraft, AiDraftType, AiStatus, AtRiskStudent, PaperDraftRequest } from '@/types/api'
 
-/** Can the AI buttons be used? (false when the institute has no API key) */
+/** Can the AI buttons be used? (no API key, or today's limit used up: see aiOffReason) */
 export function useAiStatus() {
   return useQuery({ queryKey: ['ai', 'status'], queryFn: () => apiGet<AiStatus>('/ai/status'), staleTime: 5 * 60_000 })
 }
@@ -27,8 +27,9 @@ export function useDraft(id: number) {
 }
 
 /**
- * Every AI change refreshes everything under ['ai'], and ['results'] too: an approved summary
- * appears on the results pages.
+ * Every AI change refreshes everything under ['ai'] (including today's AI count), and ['results']
+ * too: an approved summary appears on the results pages. A failed request refreshes the AI status,
+ * so after "today's limit is reached" the buttons turn off at once.
  */
 function useAiMutation<TBody, TResult>(mutationFn: (body: TBody) => Promise<TResult>) {
   const queryClient = useQueryClient()
@@ -38,6 +39,7 @@ function useAiMutation<TBody, TResult>(mutationFn: (body: TBody) => Promise<TRes
       queryClient.invalidateQueries({ queryKey: ['ai'] })
       queryClient.invalidateQueries({ queryKey: ['results'] })
     },
+    onError: () => queryClient.invalidateQueries({ queryKey: ['ai', 'status'] }),
   })
 }
 

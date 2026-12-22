@@ -443,7 +443,7 @@ export type CourseResults = {
   studentId: number
   studentName: string
   papers: PaperResult[]
-  summaries: { month: string; content: string; approvedAt: string }[]
+  summaries: { month: string; content: string; approvedAt: string; demoExample: boolean }[]
 }
 
 // ---- AI drafts (ai/dto). The AI only writes drafts; a teacher decides what happens to them. ----
@@ -451,8 +451,11 @@ export type CourseResults = {
 export type AiDraftType = 'RISK_EXPLANATION' | 'PROGRESS_SUMMARY' | 'FEEDBACK' | 'PAPER'
 export type AiDraftStatus = 'DRAFT' | 'APPROVED' | 'REJECTED'
 
-/** ai/dto/AiStatus.java. sample: fixed sample texts instead of the AI (APP_AI_FAKE). */
-export type AiStatus = { available: boolean; sample: boolean }
+/**
+ * ai/dto/AiStatus.java. sample: fixed sample texts instead of the AI (APP_AI_FAKE).
+ * usedToday / dailyLimit: AI texts this institute made today, and how many it may.
+ */
+export type AiStatus = { available: boolean; sample: boolean; usedToday: number; dailyLimit: number }
 
 /** ai/dto/AiDraftResponse.java. input: the facts (JSON) the AI was given. */
 export type AiDraft = {
@@ -467,6 +470,8 @@ export type AiDraft = {
   title: string
   input: Record<string, unknown>
   content: string
+  /** Pre-written for the demo institute (not by the AI). */
+  demoExample: boolean
   createdAt: string
   reviewedAt: string | null
 }
