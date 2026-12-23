@@ -5,7 +5,7 @@ import { EmptyState } from '@/components/EmptyState'
 import { FormError } from '@/components/FormError'
 import { PageHeader } from '@/components/PageHeader'
 import { Pager } from '@/components/Pager'
-import { SectionLoader } from '@/components/PageLoader'
+import { TableLoader } from '@/components/PageLoader'
 import { TableBox } from '@/components/TableBox'
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
@@ -41,7 +41,7 @@ export function StudentsPage() {
           setPage(0)
         }}
       />
-      {students.isPending && <SectionLoader />}
+      {students.isPending && <TableLoader />}
       {students.isError && <FormError error={students.error} />}
       {students.data && (
         <>

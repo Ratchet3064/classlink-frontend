@@ -123,7 +123,16 @@ src/
   dots. Inputs, selects and outline buttons are already solid.
 - **Page rhythm:** page root `space-y-6`; grids `gap-4`; `PageHeader` for every page title.
 - **Loading:** a page that waits for its data returns `<PageLoader />` (page-shaped skeleton); a part of
-  a page uses `<SectionLoader />`.
+  a page uses `<SectionLoader />`; a table on a page `<TableLoader />`, a list of cards `<CardsLoader />`, the
+  owner's reports `<DashboardLoader />` (all in `components/PageLoader.tsx`). Skeletons shimmer
+  (`animate-shimmer`), and are plain grey with reduced motion.
+- **Splash:** the animated dots-C in `index.html` (`#splash`, plain HTML and CSS, light or dark like the app)
+  shows until the JS has loaded. `SplashGate` (`App.tsx`) hides it with `hideSplash()` (`lib/splash.ts`) once the
+  first page can show: on an institute site, when `instituteQuery` and `meQuery` (`features/auth/api.ts`) are
+  done, so a logged-in user never sees the login page flash. No artificial delay.
+- **Link preview card:** static Open Graph / Twitter tags in `index.html` (crawlers don't run JS; every
+  subdomain shares them) point to `https://classlink.asell.me/og-image.png`. Edit `design/og-image.svg`, then
+  run `node scripts/render-og-image.mjs` (1200×630, must stay under 300 KB). `nginx.conf` serves it as a real file (never `index.html`), cached for a day.
 - **Empty lists:** `<EmptyState icon={...}>No ... yet.</EmptyState>` on a page, `compact` inside a card.
 - **Saved:** `toast.success('Marks saved')` from `lib/toast.ts` in the mutation's `onSuccess`. Errors stay
   next to their form (`FormError`), never in a toast.

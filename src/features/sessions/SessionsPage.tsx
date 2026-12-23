@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { EmptyState } from '@/components/EmptyState'
 import { FormError } from '@/components/FormError'
 import { PageHeader } from '@/components/PageHeader'
-import { SectionLoader } from '@/components/PageLoader'
+import { CardsLoader } from '@/components/PageLoader'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -72,7 +72,7 @@ export function SessionsPage() {
         )}
       </div>
 
-      {sessions.isPending && <SectionLoader />}
+      {sessions.isPending && <CardsLoader />}
       <FormError error={sessions.error} />
       {sessions.data?.length === 0 && <EmptyState icon={CalendarX}>No sessions on this day.</EmptyState>}
       <div className="space-y-3">
