@@ -139,7 +139,7 @@ src/
 Push to `main` -> `.github/workflows/ci-cd.yml`: lint + build (with `VITE_BASE_DOMAIN=classlink.asell.me`).
 Only when the repo variable `DEPLOY_ENABLED` is `true`: `dist/version.txt` (the commit) and the image
 `ghcr.io/ratchet3064/classlink-frontend` (`Dockerfile`: nginx with `nginx.conf` serving `dist/`) as
-`:<commit>` and `:prod`. The server picks up `:prod` within a minute and checks it (backend repo:
+`:<commit>` and `:prod` (also "Run workflow" on any branch). The server picks up `:prod` within a minute and checks it (backend repo:
 `infra/server/deploy.sh`); the workflow's `live` job waits until `/version.txt` shows the new commit.
 
 ## Shared rules (both repos)

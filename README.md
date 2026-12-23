@@ -145,7 +145,7 @@ Live at https://classlink.asell.me. Pushing to `main` runs `.github/workflows/ci
 with `VITE_BASE_DOMAIN=classlink.asell.me`. Only when the repository variable `DEPLOY_ENABLED` is
 `true`, it also writes `dist/version.txt` (the commit) and pushes the image
 `ghcr.io/ratchet3064/classlink-frontend` (`Dockerfile`: nginx with `nginx.conf` serving `dist/`) as
-`:<commit>` and `:prod`. The server picks up `:prod` within a minute, checks the site and rolls back by
+`:<commit>` and `:prod` (so does "Run workflow" on any branch, to try a branch on the server). The server picks up `:prod` within a minute, checks the site and rolls back by
 itself if it isn't healthy; the workflow's `live` job waits until `/version.txt` shows the new commit.
 No GitHub secrets are needed. Server setup and design: the backend repo's README ("Deployment") and
 `docs/architecture.md` section 9.

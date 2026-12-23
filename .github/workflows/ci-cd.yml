@@ -1,7 +1,8 @@
 # Frontend CI/CD
 #
 #  - Every pull request and push to main: lint + type-check + build.
-#  - Push to main (or "Run workflow"), ONLY when the repository variable DEPLOY_ENABLED is 'true':
+#  - Push to main, or "Run workflow" on any branch (e.g. feat/deploy, to try it on the server before
+#    merging), ONLY when the repository variable DEPLOY_ENABLED is 'true':
 #    the same job builds the image (nginx + dist/) and pushes it to GHCR as :<commit> and :prod.
 #    The "live" job then waits until https://classlink.asell.me serves this commit.
 #    GitHub never logs in to the server: the server checks GHCR every minute and deploys a new :prod
@@ -33,7 +34,7 @@ jobs:
       packages: write   # push to GHCR (only in the release steps)
     env:
       VITE_BASE_DOMAIN: classlink.asell.me   # baked into the production build
-      RELEASE: ${{ vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+      RELEASE: ${{ vars.DEPLOY_ENABLED == 'true' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')) }}
     steps:
       - uses: actions/checkout@v7
 
@@ -80,7 +81,7 @@ jobs:
 
   live:
     needs: build
-    if: vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: vars.DEPLOY_ENABLED == 'true' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-latest
     steps:
       - name: Wait until the live site serves this commit
