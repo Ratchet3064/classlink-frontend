@@ -33,7 +33,7 @@ src/
 │                          items per role), ThemeControls (sun/moon button)
 ├── components/            FormField, PasswordField, SelectField, FormError, PageHeader, PageLoader
 │                          (+ SectionLoader), Spinner, Pager, StatCard, EmptyState, TableBox, Logo,
-│                          BrandBackdrop, Toaster
+│                          BrandBackdrop, Toaster, InstituteTile
 ├── features/<name>/       api.ts (query/mutation hooks), XxxPage.tsx, components/
 └── types/                 shared API types
 ```
@@ -128,6 +128,9 @@ src/
 - **Saved:** `toast.success('Marks saved')` from `lib/toast.ts` in the mutation's `onSuccess`. Errors stay
   next to their form (`FormError`), never in a toast.
 - **Sidebar:** new pages go in a group in `nav.ts` (`null` title, Teaching, Money, Admin).
+- **Institute tile:** `<InstituteTile name={...} />` (`size="sm"` in the top bar): the first letter or digit of
+  the name in the Matemasie font (self-hosted, `@fontsource/matemasie`, class `font-tile`; used nowhere
+  else), or the ClassLink mark if the name has neither. Black tile, white in dark mode.
 - **Logo:** `<Logo />` (wordmark) or `<Logo variant="mark" />`; size it with a text size. It uses
   `currentColor`. Icon files are in `public/brand/`.
 

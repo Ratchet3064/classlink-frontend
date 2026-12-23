@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { BrandBackdrop } from '@/components/BrandBackdrop'
 import { FormField } from '@/components/FormField'
+import { InstituteTile } from '@/components/InstituteTile'
 import { Logo } from '@/components/Logo'
 import { PasswordField } from '@/components/PasswordField'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -72,12 +73,7 @@ export function LoginPage() {
         )}
         <Card className={card}>
           <CardHeader className="gap-3">
-            <div
-              aria-hidden
-              className="flex size-10 items-center justify-center rounded-lg bg-primary text-lg font-semibold text-primary-foreground"
-            >
-              {name.charAt(0).toUpperCase()}
-            </div>
+            <InstituteTile name={name} />
             <div>
               <h1 className="text-xl font-semibold">{name}</h1>
               <p className="text-sm text-muted-foreground">Sign in to continue</p>

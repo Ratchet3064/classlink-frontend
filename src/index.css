@@ -2,6 +2,8 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
+/* Only for the institute letter tile (InstituteTile); the browser downloads it only when a tile shows. */
+@import "@fontsource/matemasie";
 
 /* Dark mode only on screen: printing (receipts, paper drafts, student cards) is always light. */
 @custom-variant dark {
@@ -22,6 +24,7 @@
     --color-status-bad-soft: var(--status-bad-soft);
     --font-heading: var(--font-sans);
     --font-sans: 'Geist Variable', sans-serif;
+    --font-tile: 'Matemasie', 'Geist Variable', sans-serif; /* class font-tile: the institute letter tile only */
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);

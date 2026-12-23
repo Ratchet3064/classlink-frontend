@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { FormField } from '@/components/FormField'
+import { InstituteTile } from '@/components/InstituteTile'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -54,7 +55,8 @@ export function SignUpForm() {
     const loginUrl = institutePageUrl(signUp.data.slug, '/login')
     return (
       <Card className="shadow-sm dark:shadow-none">
-        <CardHeader>
+        <CardHeader className="gap-3">
+          <InstituteTile name={signUp.data.name} />
           <CardTitle>{signUp.data.name} is ready</CardTitle>
           <CardDescription>
             Your institute's address is{' '}
@@ -73,7 +75,9 @@ export function SignUpForm() {
 
   return (
     <Card className="shadow-sm dark:shadow-none">
-      <CardHeader>
+      <CardHeader className="gap-3">
+        {/* Shows the new institute's letter tile as the name is typed. */}
+        <InstituteTile name={form.instituteName} />
         <CardTitle>Register your institute</CardTitle>
         <CardDescription>You will be the owner and can add staff and teachers afterwards.</CardDescription>
       </CardHeader>

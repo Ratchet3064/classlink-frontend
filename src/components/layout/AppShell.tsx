@@ -1,6 +1,7 @@
 import { ChevronDown, KeyRound, LogOut, Menu, Monitor, Moon, Sun } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router'
+import { InstituteTile } from '@/components/InstituteTile'
 import { Logo } from '@/components/Logo'
 import { Button } from '@/components/ui/button'
 import {
@@ -48,6 +49,7 @@ export function AppShell() {
           <span className="hidden text-muted-foreground sm:inline" aria-hidden>
             /
           </span>
+          <InstituteTile name={me.institute.name} size="sm" />
           <p className="truncate font-medium">{me.institute.name}</p>
         </div>
         <div className="flex items-center gap-1">
