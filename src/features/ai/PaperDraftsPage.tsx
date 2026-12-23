@@ -1,5 +1,7 @@
+import { FileText } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
+import { EmptyState } from '@/components/EmptyState'
 import { FormError } from '@/components/FormError'
 import { FormField } from '@/components/FormField'
 import { PageHeader } from '@/components/PageHeader'
@@ -34,7 +36,7 @@ export function PaperDraftsPage() {
   if (drafts.isError) return <FormError error={drafts.error} />
 
   return (
-    <div className="max-w-3xl space-y-4">
+    <div className="max-w-3xl space-y-6">
       <PageHeader
         title="Paper drafts"
         description={`${course.data.name} · ${course.data.subject} · Grade ${course.data.grade}`}
@@ -46,7 +48,7 @@ export function PaperDraftsPage() {
       />
       <AiStatusNote />
       <NewPaperDraft courseId={courseId} />
-      {drafts.data.length === 0 && <p className="text-muted-foreground">No paper drafts yet.</p>}
+      {drafts.data.length === 0 && <EmptyState icon={FileText}>No paper drafts yet.</EmptyState>}
       {drafts.data.map((d, i) => (
         <PaperDraftCard key={d.id} draft={d} open={i === 0} />
       ))}

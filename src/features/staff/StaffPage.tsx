@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { FormError } from '@/components/FormError'
+import { TableBox } from '@/components/TableBox'
 import { fieldErrorsOf } from '@/lib/api'
 import { FormField } from '@/components/FormField'
 import { PageHeader } from '@/components/PageHeader'
@@ -33,48 +34,50 @@ export function StaffPage() {
         actions={<Button onClick={() => setAdding(true)}>Add staff or teacher</Button>}
       />
       <FormError error={setActive.error} />
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Name</TableHead>
-            <TableHead>Role</TableHead>
-            <TableHead className="hidden md:table-cell">Email</TableHead>
-            <TableHead className="hidden md:table-cell">Phone</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead />
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {staff.data.map((user) => (
-            <TableRow key={user.id}>
-              <TableCell className="font-medium">{user.fullName}</TableCell>
-              <TableCell>{ROLE_LABELS[user.role]}</TableCell>
-              <TableCell className="hidden md:table-cell">{user.email}</TableCell>
-              <TableCell className="hidden md:table-cell">{user.phone}</TableCell>
-              <TableCell>
-                <Badge variant={user.active ? 'secondary' : 'outline'}>{user.active ? 'Active' : 'Deactivated'}</Badge>
-              </TableCell>
-              <TableCell className="space-x-2 text-right">
-                {user.role !== 'OWNER' && user.id !== me.id && (
-                  <>
-                    <Button size="sm" variant="outline" onClick={() => setResetting(user)}>
-                      Reset password
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={setActive.isPending}
-                      onClick={() => setActive.mutate({ id: user.id, active: !user.active })}
-                    >
-                      {user.active ? 'Deactivate' : 'Activate'}
-                    </Button>
-                  </>
-                )}
-              </TableCell>
+      <TableBox>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Name</TableHead>
+              <TableHead>Role</TableHead>
+              <TableHead className="hidden md:table-cell">Email</TableHead>
+              <TableHead className="hidden md:table-cell">Phone</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead />
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {staff.data.map((user) => (
+              <TableRow key={user.id}>
+                <TableCell className="font-medium">{user.fullName}</TableCell>
+                <TableCell>{ROLE_LABELS[user.role]}</TableCell>
+                <TableCell className="hidden md:table-cell">{user.email}</TableCell>
+                <TableCell className="hidden md:table-cell">{user.phone}</TableCell>
+                <TableCell>
+                  <Badge variant={user.active ? 'secondary' : 'outline'}>{user.active ? 'Active' : 'Deactivated'}</Badge>
+                </TableCell>
+                <TableCell className="space-x-2 text-right">
+                  {user.role !== 'OWNER' && user.id !== me.id && (
+                    <>
+                      <Button size="sm" variant="outline" onClick={() => setResetting(user)}>
+                        Reset password
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={setActive.isPending}
+                        onClick={() => setActive.mutate({ id: user.id, active: !user.active })}
+                      >
+                        {user.active ? 'Deactivate' : 'Activate'}
+                      </Button>
+                    </>
+                  )}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableBox>
       <AddStaffDialog open={adding} onClose={() => setAdding(false)} />
       <ResetPasswordDialog user={resetting} onClose={() => setResetting(null)} />
     </div>

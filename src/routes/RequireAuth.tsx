@@ -1,5 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
-import { PageLoader } from '@/components/PageLoader'
+import { Spinner } from '@/components/Spinner'
 import { useMe } from '@/features/auth/api'
 
 /** Only shows its child routes to a logged-in user; everyone else goes to /login. */
@@ -7,7 +7,7 @@ export function RequireAuth() {
   const { data: me, isPending, isError } = useMe()
   const location = useLocation()
 
-  if (isPending) return <PageLoader />
+  if (isPending) return <Spinner />
   if (isError) {
     return <p className="p-6 text-destructive">Could not reach ClassLink. Please try again in a moment.</p>
   }

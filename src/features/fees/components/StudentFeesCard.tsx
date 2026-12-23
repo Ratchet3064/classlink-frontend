@@ -1,6 +1,8 @@
+import { Receipt } from 'lucide-react'
 import { Link } from 'react-router'
+import { EmptyState } from '@/components/EmptyState'
 import { FormError } from '@/components/FormError'
-import { PageLoader } from '@/components/PageLoader'
+import { SectionLoader } from '@/components/PageLoader'
 import { buttonVariants } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -27,9 +29,9 @@ export function StudentFeesCard({ studentId }: { studentId: number }) {
         </CardAction>
       </CardHeader>
       <CardContent>
-        {invoices.isPending && <PageLoader />}
+        {invoices.isPending && <SectionLoader />}
         <FormError error={invoices.error} />
-        {invoices.data?.length === 0 && <p className="text-sm text-muted-foreground">No invoices yet.</p>}
+        {invoices.data?.length === 0 && <EmptyState icon={Receipt} compact>No invoices yet.</EmptyState>}
         {invoices.data && invoices.data.length > 0 && (
           <Table>
             <TableHeader>

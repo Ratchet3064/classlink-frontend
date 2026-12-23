@@ -1,5 +1,7 @@
+import { Bell } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
+import { EmptyState } from '@/components/EmptyState'
 import { FormError } from '@/components/FormError'
 import { PageHeader } from '@/components/PageHeader'
 import { PageLoader } from '@/components/PageLoader'
@@ -43,19 +45,19 @@ export function NotificationsPage() {
       />
       <FormError error={markAllRead.error} />
       {notifications.data.items.length === 0 ? (
-        <p className="text-muted-foreground">No notifications yet.</p>
+        <EmptyState icon={Bell}>No notifications yet.</EmptyState>
       ) : (
-        <ul className="divide-y rounded-xl border">
+        <ul className="divide-y overflow-hidden rounded-xl border bg-card">
           {notifications.data.items.map((n) => (
             <li key={n.id}>
               <button
                 type="button"
                 onClick={() => open(n)}
-                className={cn('w-full space-y-1 p-4 text-left hover:bg-muted', !n.read && 'bg-blue-50/60')}
+                className={cn('w-full space-y-1 p-4 text-left hover:bg-muted', !n.read && 'bg-muted/50')}
               >
                 <div className="flex items-baseline justify-between gap-3">
                   <span className={cn(!n.read && 'font-semibold')}>
-                    {!n.read && <span className="mr-2 inline-block size-2 rounded-full bg-blue-600" aria-label="Unread" />}
+                    {!n.read && <span className="mr-2 inline-block size-2 rounded-full bg-foreground" aria-label="Unread" />}
                     {n.title}
                   </span>
                   <span className="shrink-0 text-xs text-muted-foreground">{formatDateTime(n.createdAt)}</span>

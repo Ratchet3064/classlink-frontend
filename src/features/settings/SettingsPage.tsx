@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { useCurrentUser } from '@/features/auth/api'
+import { toast } from '@/lib/toast'
 import { useUpdateSettings } from './api'
 
 /** The owner's institute settings. Each change is saved at once and written to the audit log. */
@@ -23,7 +24,9 @@ export function SettingsPage() {
             <Checkbox
               checked={me.institute.showRank}
               disabled={update.isPending}
-              onCheckedChange={(checked) => update.mutate({ showRank: checked === true })}
+              onCheckedChange={(checked) =>
+                update.mutate({ showRank: checked === true }, { onSuccess: () => toast.success('Settings saved') })
+              }
             />
             Show students and parents their rank in class (e.g. "Rank 2 of 25")
           </Label>

@@ -1,6 +1,8 @@
+import { FileText } from 'lucide-react'
 import { Link } from 'react-router'
+import { EmptyState } from '@/components/EmptyState'
 import { FormError } from '@/components/FormError'
-import { PageLoader } from '@/components/PageLoader'
+import { SectionLoader } from '@/components/PageLoader'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { formatPercent, formatScore } from '@/lib/format'
 import { useStudentResults } from '../api'
@@ -15,9 +17,9 @@ export function StudentResultsCard({ studentId }: { studentId: number }) {
         <CardTitle>Results</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        {results.isPending && <PageLoader />}
+        {results.isPending && <SectionLoader />}
         <FormError error={results.error} />
-        {withPapers?.length === 0 && <p className="text-sm text-muted-foreground">No papers yet.</p>}
+        {withPapers?.length === 0 && <EmptyState icon={FileText} compact>No papers yet.</EmptyState>}
         {withPapers?.map((c) => (
           <div key={c.courseId} className="space-y-1 text-sm">
             <div className="flex items-baseline justify-between gap-3">

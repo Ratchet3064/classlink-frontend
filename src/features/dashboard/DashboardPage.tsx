@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { navItemsFor } from '@/components/layout/nav'
+import { PageHeader } from '@/components/PageHeader'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { useCurrentUser } from '@/features/auth/api'
 import { OwnerReports } from '@/features/reports/OwnerReports'
@@ -11,16 +12,11 @@ export function DashboardPage() {
   const links = navItemsFor(me.role).filter((item) => item.to !== '/')
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-semibold">Welcome, {me.fullName}</h1>
-        <p className="text-muted-foreground">
-          {me.institute.name} · {ROLE_LABELS[me.role]}
-        </p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader title={`Welcome, ${me.fullName}`} description={`${me.institute.name} · ${ROLE_LABELS[me.role]}`} />
       {me.role === 'OWNER' && <OwnerReports />}
-      {me.role === 'OWNER' && <h2 className="pt-2 text-lg font-semibold">Go to</h2>}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {me.role === 'OWNER' && <h2 className="text-lg font-semibold">Go to</h2>}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {links.map((item) => (
           <Link key={item.to} to={item.to}>
             <Card className="h-full transition-colors hover:bg-muted">

@@ -1,4 +1,6 @@
+import { Users } from 'lucide-react'
 import { Link, useParams } from 'react-router'
+import { EmptyState } from '@/components/EmptyState'
 import { FormError } from '@/components/FormError'
 import { PageHeader } from '@/components/PageHeader'
 import { PageLoader } from '@/components/PageLoader'
@@ -30,7 +32,7 @@ export function CourseDetailPage() {
   const c = course.data
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <PageHeader
         title={
           <>
@@ -100,7 +102,7 @@ export function CourseDetailPage() {
         </CardHeader>
         <CardContent>
           {students.isError && <FormError error={students.error} />}
-          {students.data?.length === 0 && <p className="text-muted-foreground">No students in this class yet.</p>}
+          {students.data?.length === 0 && <EmptyState icon={Users} compact>No students in this class yet.</EmptyState>}
           {students.data && students.data.length > 0 && (
             <Table>
               <TableHeader>

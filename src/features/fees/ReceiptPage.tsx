@@ -21,7 +21,7 @@ export function ReceiptPage() {
   const r = receipt.data
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <style>{'@page { margin: 0 }'}</style>
       <div className="flex flex-wrap gap-2 print:hidden">
         <Button onClick={() => window.print()}>

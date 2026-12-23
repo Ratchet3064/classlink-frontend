@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { FormField } from '@/components/FormField'
+import { InstituteTile } from '@/components/InstituteTile'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -53,8 +54,9 @@ export function SignUpForm() {
   if (signUp.isSuccess) {
     const loginUrl = institutePageUrl(signUp.data.slug, '/login')
     return (
-      <Card>
-        <CardHeader>
+      <Card className="shadow-sm dark:shadow-none">
+        <CardHeader className="gap-3">
+          <InstituteTile name={signUp.data.name} />
           <CardTitle>{signUp.data.name} is ready</CardTitle>
           <CardDescription>
             Your institute's address is{' '}
@@ -72,8 +74,10 @@ export function SignUpForm() {
   }
 
   return (
-    <Card>
-      <CardHeader>
+    <Card className="shadow-sm dark:shadow-none">
+      <CardHeader className="gap-3">
+        {/* Shows the new institute's letter tile as the name is typed. */}
+        <InstituteTile name={form.instituteName} />
         <CardTitle>Register your institute</CardTitle>
         <CardDescription>You will be the owner and can add staff and teachers afterwards.</CardDescription>
       </CardHeader>
@@ -179,7 +183,7 @@ function SlugHint({ slug, available }: { slug: string; available?: boolean }) {
   return (
     <>
       {instituteHost(slug)}
-      {available && <span className="text-green-700"> is available</span>}
+      {available && <span className="text-status-good"> is available</span>}
     </>
   )
 }

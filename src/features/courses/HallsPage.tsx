@@ -1,5 +1,8 @@
+import { DoorOpen } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
+import { EmptyState } from '@/components/EmptyState'
 import { FormError } from '@/components/FormError'
+import { TableBox } from '@/components/TableBox'
 import { fieldErrorsOf } from '@/lib/api'
 import { FormField } from '@/components/FormField'
 import { PageHeader } from '@/components/PageHeader'
@@ -25,38 +28,40 @@ export function HallsPage() {
       <PageHeader title="Halls" actions={<Button onClick={() => setEditing('new')}>Add hall</Button>} />
       <FormError error={deleteHall.error} />
       {halls.data.length === 0 ? (
-        <p className="text-muted-foreground">No halls yet.</p>
+        <EmptyState icon={DoorOpen}>No halls yet.</EmptyState>
       ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Seats</TableHead>
-              <TableHead />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {halls.data.map((hall) => (
-              <TableRow key={hall.id}>
-                <TableCell className="font-medium">{hall.name}</TableCell>
-                <TableCell>{hall.capacity}</TableCell>
-                <TableCell className="space-x-2 text-right">
-                  <Button size="sm" variant="outline" onClick={() => setEditing(hall)}>
-                    Edit
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={deleteHall.isPending}
-                    onClick={() => confirm(`Delete ${hall.name}?`) && deleteHall.mutate(hall.id)}
-                  >
-                    Delete
-                  </Button>
-                </TableCell>
+        <TableBox>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Seats</TableHead>
+                <TableHead />
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {halls.data.map((hall) => (
+                <TableRow key={hall.id}>
+                  <TableCell className="font-medium">{hall.name}</TableCell>
+                  <TableCell>{hall.capacity}</TableCell>
+                  <TableCell className="space-x-2 text-right">
+                    <Button size="sm" variant="outline" onClick={() => setEditing(hall)}>
+                      Edit
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={deleteHall.isPending}
+                      onClick={() => confirm(`Delete ${hall.name}?`) && deleteHall.mutate(hall.id)}
+                    >
+                      Delete
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableBox>
       )}
       {editing && <HallDialog hall={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}
     </div>

@@ -1,9 +1,12 @@
+import { Search, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { EmptyState } from '@/components/EmptyState'
 import { FormError } from '@/components/FormError'
 import { PageHeader } from '@/components/PageHeader'
 import { Pager } from '@/components/Pager'
-import { PageLoader } from '@/components/PageLoader'
+import { SectionLoader } from '@/components/PageLoader'
+import { TableBox } from '@/components/TableBox'
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -38,42 +41,44 @@ export function StudentsPage() {
           setPage(0)
         }}
       />
-      {students.isPending && <PageLoader />}
+      {students.isPending && <SectionLoader />}
       {students.isError && <FormError error={students.error} />}
       {students.data && (
         <>
           {students.data.items.length === 0 ? (
-            <p className="text-muted-foreground">{query ? 'No student matches your search.' : 'No students yet.'}</p>
+            <EmptyState icon={query ? Search : Users}>{query ? 'No student matches your search.' : 'No students yet.'}</EmptyState>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Code</TableHead>
-                  <TableHead>Name</TableHead>
-                  <TableHead className="hidden sm:table-cell">Grade</TableHead>
-                  <TableHead className="hidden md:table-cell">School</TableHead>
-                  <TableHead className="hidden md:table-cell">Phone</TableHead>
-                  <TableHead className="hidden lg:table-cell">Parent</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {students.data.items.map((s) => (
-                  <TableRow key={s.id} className={s.active ? undefined : 'text-muted-foreground'}>
-                    <TableCell className="font-mono">{s.studentCode}</TableCell>
-                    <TableCell>
-                      <Link to={`/students/${s.id}`} className="font-medium hover:underline">
-                        {s.fullName}
-                      </Link>{' '}
-                      {!s.active && <Badge variant="outline">Inactive</Badge>}
-                    </TableCell>
-                    <TableCell className="hidden sm:table-cell">{s.grade}</TableCell>
-                    <TableCell className="hidden md:table-cell">{s.school}</TableCell>
-                    <TableCell className="hidden md:table-cell">{s.phone}</TableCell>
-                    <TableCell className="hidden lg:table-cell">{s.parentName}</TableCell>
+            <TableBox>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Code</TableHead>
+                    <TableHead>Name</TableHead>
+                    <TableHead className="hidden sm:table-cell">Grade</TableHead>
+                    <TableHead className="hidden md:table-cell">School</TableHead>
+                    <TableHead className="hidden md:table-cell">Phone</TableHead>
+                    <TableHead className="hidden lg:table-cell">Parent</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {students.data.items.map((s) => (
+                    <TableRow key={s.id} className={s.active ? undefined : 'text-muted-foreground'}>
+                      <TableCell className="font-mono">{s.studentCode}</TableCell>
+                      <TableCell>
+                        <Link to={`/students/${s.id}`} className="font-medium hover:underline">
+                          {s.fullName}
+                        </Link>{' '}
+                        {!s.active && <Badge variant="outline">Inactive</Badge>}
+                      </TableCell>
+                      <TableCell className="hidden sm:table-cell">{s.grade}</TableCell>
+                      <TableCell className="hidden md:table-cell">{s.school}</TableCell>
+                      <TableCell className="hidden md:table-cell">{s.phone}</TableCell>
+                      <TableCell className="hidden lg:table-cell">{s.parentName}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableBox>
           )}
           <Pager data={students.data} onChange={setPage} />
         </>

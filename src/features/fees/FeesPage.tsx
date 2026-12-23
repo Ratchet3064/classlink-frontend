@@ -1,13 +1,15 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Receipt } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { EmptyState } from '@/components/EmptyState'
 import { FormError } from '@/components/FormError'
 import { PageHeader } from '@/components/PageHeader'
-import { PageLoader } from '@/components/PageLoader'
+import { SectionLoader } from '@/components/PageLoader'
 import { Pager } from '@/components/Pager'
+import { StatCard } from '@/components/StatCard'
+import { TableBox } from '@/components/TableBox'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button, buttonVariants } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -40,7 +42,7 @@ export function FeesPage() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <PageHeader
         title="Fees"
         actions={
@@ -66,19 +68,21 @@ export function FeesPage() {
       <FormError error={generate.error} />
 
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="outline" size="icon" aria-label="Previous month" onClick={() => changeMonth(-1)}>
-          <ChevronLeft />
-        </Button>
-        <span className="w-36 text-center font-medium">{formatMonth(month)}</span>
-        <Button
-          variant="outline"
-          size="icon"
-          aria-label="Next month"
-          disabled={month > currentMonth()} // invoices can be made at most one month ahead
-          onClick={() => changeMonth(1)}
-        >
-          <ChevronRight />
-        </Button>
+        <div className="flex items-center rounded-lg border bg-card p-0.5">
+          <Button variant="ghost" size="icon" aria-label="Previous month" onClick={() => changeMonth(-1)}>
+            <ChevronLeft />
+          </Button>
+          <span className="w-36 text-center font-medium">{formatMonth(month)}</span>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Next month"
+            disabled={month > currentMonth()} // invoices can be made at most one month ahead
+            onClick={() => changeMonth(1)}
+          >
+            <ChevronRight />
+          </Button>
+        </div>
         <NativeSelect
           aria-label="Class"
           value={courseId}
@@ -124,63 +128,65 @@ export function FeesPage() {
         </NativeSelect>
       </div>
 
-      {invoices.isPending && <PageLoader />}
+      {invoices.isPending && <SectionLoader />}
       <FormError error={invoices.error} />
-      {invoices.data?.items.length === 0 && <p className="text-muted-foreground">No invoices found.</p>}
+      {invoices.data?.items.length === 0 && <EmptyState icon={Receipt}>No invoices found.</EmptyState>}
       {invoices.data && invoices.data.items.length > 0 && (
         <div>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Student</TableHead>
-                <TableHead>Class</TableHead>
-                <TableHead className="text-right">Amount</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="hidden md:table-cell">Receipt</TableHead>
-                <TableHead />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {invoices.data.items.map((i) => (
-                <TableRow key={i.id}>
-                  <TableCell>
-                    <Link to={`/students/${i.studentId}`} className="font-medium hover:underline">
-                      {i.studentName}
-                    </Link>
-                    <div className="font-mono text-xs text-muted-foreground">{i.studentCode}</div>
-                  </TableCell>
-                  <TableCell>{i.courseName}</TableCell>
-                  <TableCell className="text-right">{formatMoney(i.amount)}</TableCell>
-                  <TableCell>
-                    <InvoiceStatusBadge status={i.status} overdue={i.overdue} />
-                    {i.waiveReason && <div className="text-xs text-muted-foreground">{i.waiveReason}</div>}
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell">
-                    {i.paymentId && (
-                      <Link to={`/receipts/${i.paymentId}`} className="font-mono hover:underline">
-                        {i.receiptNo}
-                      </Link>
-                    )}
-                  </TableCell>
-                  <TableCell className="space-x-2 text-right">
-                    {i.status === 'UNPAID' && (
-                      <>
-                        <Link
-                          to={`/fees/collect?student=${i.studentId}`}
-                          className={cn(buttonVariants({ size: 'sm', variant: 'outline' }))}
-                        >
-                          Collect
-                        </Link>
-                        <Button size="sm" variant="outline" onClick={() => setWaiving(i)}>
-                          Waive
-                        </Button>
-                      </>
-                    )}
-                  </TableCell>
+          <TableBox>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Student</TableHead>
+                  <TableHead>Class</TableHead>
+                  <TableHead className="text-right">Amount</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="hidden md:table-cell">Receipt</TableHead>
+                  <TableHead />
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {invoices.data.items.map((i) => (
+                  <TableRow key={i.id}>
+                    <TableCell>
+                      <Link to={`/students/${i.studentId}`} className="font-medium hover:underline">
+                        {i.studentName}
+                      </Link>
+                      <div className="font-mono text-xs text-muted-foreground">{i.studentCode}</div>
+                    </TableCell>
+                    <TableCell>{i.courseName}</TableCell>
+                    <TableCell className="text-right">{formatMoney(i.amount)}</TableCell>
+                    <TableCell>
+                      <InvoiceStatusBadge status={i.status} overdue={i.overdue} />
+                      {i.waiveReason && <div className="text-xs text-muted-foreground">{i.waiveReason}</div>}
+                    </TableCell>
+                    <TableCell className="hidden md:table-cell">
+                      {i.paymentId && (
+                        <Link to={`/receipts/${i.paymentId}`} className="font-mono hover:underline">
+                          {i.receiptNo}
+                        </Link>
+                      )}
+                    </TableCell>
+                    <TableCell className="space-x-2 text-right">
+                      {i.status === 'UNPAID' && (
+                        <>
+                          <Link
+                            to={`/fees/collect?student=${i.studentId}`}
+                            className={cn(buttonVariants({ size: 'sm', variant: 'outline' }))}
+                          >
+                            Collect
+                          </Link>
+                          <Button size="sm" variant="outline" onClick={() => setWaiving(i)}>
+                            Waive
+                          </Button>
+                        </>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableBox>
           <Pager data={invoices.data} onChange={setPage} />
         </div>
       )}
@@ -204,16 +210,9 @@ function SummaryCards({ month, courseId }: { month: string; courseId: string }) 
   ]
 
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
       {cards.map((card) => (
-        <Card key={card.label} size="sm">
-          <CardHeader>
-            <CardTitle className="text-sm font-normal text-muted-foreground">{card.label}</CardTitle>
-          </CardHeader>
-          <CardContent className="text-lg font-semibold">
-            {summary.isPending ? '…' : formatMoney(card.amount)}
-          </CardContent>
-        </Card>
+        <StatCard key={card.label} label={card.label} value={summary.isPending ? '…' : formatMoney(card.amount)} />
       ))}
     </div>
   )

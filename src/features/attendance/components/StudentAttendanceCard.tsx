@@ -1,5 +1,7 @@
+import { CalendarCheck } from 'lucide-react'
+import { EmptyState } from '@/components/EmptyState'
 import { FormError } from '@/components/FormError'
-import { PageLoader } from '@/components/PageLoader'
+import { SectionLoader } from '@/components/PageLoader'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useStudentAttendance } from '../api'
 import { AttendanceHistory } from './AttendanceHistory'
@@ -13,9 +15,9 @@ export function StudentAttendanceCard({ studentId }: { studentId: number }) {
         <CardTitle>Attendance</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        {attendance.isPending && <PageLoader />}
+        {attendance.isPending && <SectionLoader />}
         <FormError error={attendance.error} />
-        {attendance.data?.length === 0 && <p className="text-sm text-muted-foreground">No attendance yet.</p>}
+        {attendance.data?.length === 0 && <EmptyState icon={CalendarCheck} compact>No attendance yet.</EmptyState>}
         {attendance.data?.map((course) => (
           <AttendanceHistory key={course.courseId} course={course} />
         ))}

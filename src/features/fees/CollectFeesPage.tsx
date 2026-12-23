@@ -1,5 +1,7 @@
+import { CircleCheck, Search } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
+import { EmptyState } from '@/components/EmptyState'
 import { FormError } from '@/components/FormError'
 import { PageHeader } from '@/components/PageHeader'
 import { PageLoader } from '@/components/PageLoader'
@@ -10,6 +12,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { useStudent } from '@/features/students/api'
 import { formatMoney, formatMonth } from '@/lib/format'
+import { toast } from '@/lib/toast'
 import { PAYMENT_METHOD_LABELS, type PaymentMethod } from '@/types/api'
 import { useFindStudent, usePay, useStudentInvoices } from './api'
 import { InvoiceStatusBadge } from './components/InvoiceStatusBadge'
@@ -46,7 +49,7 @@ export function CollectFeesPage() {
   }
 
   return (
-    <div className="max-w-2xl space-y-4">
+    <div className="max-w-2xl space-y-6">
       <PageHeader title="Collect fees" description="Scan the student card, or type a student code or name." />
       <form onSubmit={handleSearch} className="flex gap-2">
         <Input
@@ -61,7 +64,7 @@ export function CollectFeesPage() {
         </Button>
       </form>
       <FormError error={find.error} />
-      {find.data?.items.length === 0 && <p className="text-muted-foreground">No student matches.</p>}
+      {find.data?.items.length === 0 && <EmptyState icon={Search}>No student matches.</EmptyState>}
       {find.data && find.data.items.length > 1 && (
         <ul className="divide-y rounded-md border">
           {find.data.items.map((s) => (
@@ -109,7 +112,12 @@ function PaymentForm({ studentId }: { studentId: number }) {
     event.preventDefault()
     pay.mutate(
       { studentId, invoiceIds: chosen.map((i) => i.id), method },
-      { onSuccess: (receipt) => navigate(`/receipts/${receipt.id}`) },
+      {
+        onSuccess: (receipt) => {
+          toast.success('Payment taken', `Receipt ${receipt.receiptNo}`)
+          navigate(`/receipts/${receipt.id}`)
+        },
+      },
     )
   }
 
@@ -129,7 +137,7 @@ function PaymentForm({ studentId }: { studentId: number }) {
       <CardContent className="space-y-4">
         <FormError error={pay.error} />
         {unpaid.length === 0 ? (
-          <p className="text-muted-foreground">Nothing to pay.</p>
+          <EmptyState icon={CircleCheck} compact>Nothing to pay.</EmptyState>
         ) : (
           <form onSubmit={handlePay} className="space-y-4">
             <div className="divide-y">

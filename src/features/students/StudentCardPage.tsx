@@ -2,6 +2,7 @@ import { QRCodeSVG } from 'qrcode.react'
 import { Printer } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 import { FormError } from '@/components/FormError'
+import { Logo } from '@/components/Logo'
 import { PageLoader } from '@/components/PageLoader'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { useCurrentUser } from '@/features/auth/api'
@@ -22,7 +23,7 @@ export function StudentCardPage() {
   const s = student.data
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <div className="flex gap-2 print:hidden">
         <Button onClick={() => window.print()}>
           <Printer />
@@ -33,7 +34,7 @@ export function StudentCardPage() {
         </Link>
       </div>
       {/* 85.6 x 54 mm is the size of a bank card */}
-      <div className="flex h-[54mm] w-[85.6mm] items-center gap-4 rounded-xl border-2 p-4 text-black print:border">
+      <div className="flex h-[54mm] w-[85.6mm] items-center gap-4 rounded-xl border-2 bg-white p-4 text-black print:border">
         <QRCodeSVG value={s.studentCode} size={120} marginSize={1} aria-label={`QR code ${s.studentCode}`} />
         <div className="min-w-0 space-y-1">
           <p className="text-xs font-semibold uppercase">{me.institute.name}</p>
@@ -42,6 +43,10 @@ export function StudentCardPage() {
           <p className="text-xs">
             Grade {s.grade}
             {s.examYear && ` · ${s.examYear} exam`}
+          </p>
+          <p className="flex items-center gap-1 pt-1 text-[10px] text-black/60">
+            <Logo variant="mark" />
+            ClassLink
           </p>
         </div>
       </div>

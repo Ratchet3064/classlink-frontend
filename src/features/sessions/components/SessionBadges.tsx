@@ -7,10 +7,10 @@ type Props = { session: { status: SessionStatus; moved: boolean; notMarked?: boo
 export function SessionBadges({ session }: Props) {
   return (
     <span className="inline-flex flex-wrap gap-1">
-      {session.status === 'CANCELLED' && <Badge variant="destructive">Cancelled</Badge>}
+      {session.status === 'CANCELLED' && <Badge variant="bad">Cancelled</Badge>}
       {session.moved && <Badge variant="secondary">Moved</Badge>}
       {session.status === 'CLOSED' && <Badge variant="outline">Closed</Badge>}
-      {session.notMarked && <Badge variant="destructive">Not marked</Badge>}
+      {session.notMarked && <Badge variant="warn">Not marked</Badge>}
     </span>
   )
 }

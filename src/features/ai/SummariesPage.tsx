@@ -1,5 +1,7 @@
+import { Users } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
+import { EmptyState } from '@/components/EmptyState'
 import { FormError } from '@/components/FormError'
 import { PageHeader } from '@/components/PageHeader'
 import { PageLoader } from '@/components/PageLoader'
@@ -73,7 +75,7 @@ export function SummariesPage() {
   }
 
   return (
-    <div className="max-w-3xl space-y-4">
+    <div className="max-w-3xl space-y-6">
       <PageHeader
         title="Progress summaries"
         description={`${course.data.name} · ${formatMonth(month)}`}
@@ -84,54 +86,58 @@ export function SummariesPage() {
         }
       />
       <AiStatusNote />
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="w-48">
-          <SelectField
-            id="month"
-            label="Month"
-            value={month}
-            disabled={running}
-            onChange={(e) => setParams({ month: e.target.value })}
-          >
-            {recentMonths(6).map((m) => (
-              <option key={m} value={m}>
-                {formatMonth(m)}
-              </option>
-            ))}
-          </SelectField>
-        </div>
-        {progress !== null ? (
-          <>
-            <span className="text-sm">
-              Drafting {Math.min(progress.done + 1, progress.total)} of {progress.total}…
-            </span>
-            <Button type="button" variant="outline" onClick={() => (stop.current = true)}>
-              Stop
-            </Button>
-          </>
-        ) : (
-          <Button
-            type="button"
-            disabled={aiOffReason(ai.data) !== null || missing.length === 0}
-            onClick={() => draftAll(missing)}
-          >
-            Draft summaries ({missing.length})
-          </Button>
-        )}
-      </div>
-      <p className="text-sm text-muted-foreground">
-        Each summary is written from that student's attendance in closed sessions and their released papers of the
-        month. Check it against the facts, edit it, then approve it: only then do the student and parent see it.
-      </p>
-      <AiError error={stoppedBy} />
-      {problems.length > 0 && (
-        <ul className="space-y-0.5 text-sm text-destructive">
-          {problems.map((p) => (
-            <li key={p}>{p}</li>
-          ))}
-        </ul>
-      )}
-      {students.data.length === 0 && <p className="text-muted-foreground">No students in this class.</p>}
+      <Card>
+        <CardContent className="space-y-4">
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="w-48">
+              <SelectField
+                id="month"
+                label="Month"
+                value={month}
+                disabled={running}
+                onChange={(e) => setParams({ month: e.target.value })}
+              >
+                {recentMonths(6).map((m) => (
+                  <option key={m} value={m}>
+                    {formatMonth(m)}
+                  </option>
+                ))}
+              </SelectField>
+            </div>
+            {progress !== null ? (
+              <>
+                <span className="text-sm">
+                  Drafting {Math.min(progress.done + 1, progress.total)} of {progress.total}…
+                </span>
+                <Button type="button" variant="outline" onClick={() => (stop.current = true)}>
+                  Stop
+                </Button>
+              </>
+            ) : (
+              <Button
+                type="button"
+                disabled={aiOffReason(ai.data) !== null || missing.length === 0}
+                onClick={() => draftAll(missing)}
+              >
+                Draft summaries ({missing.length})
+              </Button>
+            )}
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Each summary is written from that student's attendance in closed sessions and their released papers of the
+            month. Check it against the facts, edit it, then approve it: only then do the student and parent see it.
+          </p>
+          <AiError error={stoppedBy} />
+          {problems.length > 0 && (
+            <ul className="space-y-0.5 text-sm text-destructive">
+              {problems.map((p) => (
+                <li key={p}>{p}</li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+      {students.data.length === 0 && <EmptyState icon={Users}>No students in this class.</EmptyState>}
       {students.data.map((s) => (
         <StudentSummary
           key={s.studentId}

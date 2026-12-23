@@ -19,7 +19,7 @@ export function AttendanceHistory({ course }: { course: CourseAttendance }) {
             <span>
               {formatDay(s.date)}, {s.startTime}
             </span>
-            {s.status === 'PRESENT' ? <Badge>Present</Badge> : <Badge variant="destructive">Absent</Badge>}
+            {s.status === 'PRESENT' ? <Badge variant="good">Present</Badge> : <Badge variant="bad">Absent</Badge>}
           </li>
         ))}
       </ul>
