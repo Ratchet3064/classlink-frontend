@@ -102,12 +102,15 @@ Same origin in both cases, so there is no CORS, and the login cookie is sent aut
 | `npm run lint` | oxlint |
 | `npm run build` | Type-check + production build into `dist/` |
 | `npm run preview` | Serve the production build locally |
+| `node scripts/render-og-image.mjs` | Re-make the link preview card `public/og-image.png` from `design/og-image.svg` (uses your Chrome) |
 
 ## Structure
 
 ```
+index.html                   link preview tags + the splash (animated logo until the app has loaded)
+design/og-image.svg          source of public/og-image.png (scripts/render-og-image.mjs)
 src/
-  App.tsx                    QueryClient + Router providers
+  App.tsx                    QueryClient + Router providers, SplashGate (hides the splash when ready)
   routes/                    router.tsx, InstituteGate, RequireAuth, RequireRole
   lib/api.ts                 fetch wrapper for /api (CSRF, errors, file upload)
   lib/tenant.ts              institute slug from the hostname, links between sites
