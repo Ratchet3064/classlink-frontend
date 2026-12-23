@@ -1,7 +1,7 @@
 # Frontend CI/CD
 #
 #  - Every pull request and push to main: lint + type-check + build.
-#  - Push to main (and, until it is merged, to feat/deploy, to try it on the server first) or
+#  - Push to main or
 #    "Run workflow", ONLY when the repository variable DEPLOY_ENABLED is 'true':
 #    the same job builds the image (nginx + dist/) and pushes it to GHCR as :<commit> and :prod.
 #    The "live" job then waits until https://classlink.asell.me serves this commit.
@@ -14,7 +14,7 @@ name: Frontend CI/CD
 
 on:
   push:
-    branches: [main, feat/deploy]   # TEMPORARY: remove feat/deploy when it is merged
+    branches: [main]
   pull_request:
   workflow_dispatch:   # "Run workflow" button, e.g. for the first release
 
@@ -34,7 +34,7 @@ jobs:
       packages: write   # push to GHCR (only in the release steps)
     env:
       VITE_BASE_DOMAIN: classlink.asell.me   # baked into the production build
-      RELEASE: ${{ vars.DEPLOY_ENABLED == 'true' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/deploy'))) }}
+      RELEASE: ${{ vars.DEPLOY_ENABLED == 'true' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')) }}
     steps:
       - uses: actions/checkout@v7
 
@@ -81,7 +81,7 @@ jobs:
 
   live:
     needs: build
-    if: vars.DEPLOY_ENABLED == 'true' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/deploy')))
+    if: vars.DEPLOY_ENABLED == 'true' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-latest
     steps:
       - name: Wait until the live site serves this commit
