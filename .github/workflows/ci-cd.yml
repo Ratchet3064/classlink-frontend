@@ -1,10 +1,13 @@
 # Frontend CI/CD
-#  - Every pull request and push: lint + type-check + build.
-#  - Push to main: copy dist/ to the VPS, where nginx serves it.
-#    Only when the repository variable DEPLOY_ENABLED is 'true'; otherwise deploy is skipped.
 #
-# Repository secrets needed: VPS_HOST, VPS_USER, VPS_SSH_KEY
-# Repository variable: DEPLOY_ENABLED
+#  - Every pull request and push to main: lint + type-check + build.
+#  - Push to main (or "Run workflow"), ONLY when the repository variable DEPLOY_ENABLED is 'true':
+#    the same job builds the image (nginx + dist/) and pushes it to GHCR as :<commit> and :prod.
+#    The "live" job then waits until https://classlink.asell.me serves this commit.
+#    GitHub never logs in to the server: the server checks GHCR every minute and deploys a new :prod
+#    itself, with a health check and automatic rollback (backend repo: infra/server/deploy.sh).
+#
+# Secrets: none (pushing to GHCR uses the built-in GITHUB_TOKEN). Variable: DEPLOY_ENABLED.
 
 name: Frontend CI/CD
 
@@ -12,20 +15,29 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:   # "Run workflow" button, e.g. for the first release
 
 concurrency:
   group: frontend-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  IMAGE: ghcr.io/ratchet3064/classlink-frontend
+  SITE: https://classlink.asell.me
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write   # push to GHCR (only in the release steps)
     env:
       VITE_BASE_DOMAIN: classlink.asell.me   # baked into the production build
+      RELEASE: ${{ vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "24"
           cache: npm
@@ -34,31 +46,57 @@ jobs:
       - run: npm run lint
       - run: npm run build   # tsc -b (type-check) + vite build
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: dist
-          path: dist/
-          retention-days: 7
+      # ---- release steps: skipped until DEPLOY_ENABLED is 'true' ----
 
-  deploy:
+      # The deploy script and the "live" job compare this with the commit they expect
+      - name: Write version.txt
+        if: env.RELEASE == 'true'
+        run: echo "${{ github.sha }}" > dist/version.txt
+
+      - uses: docker/setup-buildx-action@v4
+        if: env.RELEASE == 'true'
+
+      - name: Log in to GHCR
+        if: env.RELEASE == 'true'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # The revision label is how the server knows which commit an image is
+      - name: Build and push the image (:commit and :prod)
+        if: env.RELEASE == 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          tags: |
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:prod
+
+  live:
     needs: build
-    # Skipped (not failed) until the VPS is ready: set the repo variable DEPLOY_ENABLED=true
-    if: vars.DEPLOY_ENABLED == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: dist
-          path: dist/
-
-      - name: Set up SSH
-        uses: webfactory/ssh-agent@v0.9.1
-        with:
-          ssh-private-key: ${{ secrets.VPS_SSH_KEY }}
-
-      - name: Trust the VPS host key
-        run: ssh-keyscan -H "${{ secrets.VPS_HOST }}" >> ~/.ssh/known_hosts
-
-      # --delete removes files from old builds that are no longer used
-      - name: Upload dist/ to the VPS
-        run: rsync -az --delete dist/ "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/var/www/classlink/"
+      - name: Wait until the live site serves this commit
+        env:
+          WANT: ${{ github.sha }}
+          PUSHED_AT: ${{ github.event_name == 'push' && github.event.repository.pushed_at || '' }}   # Unix time of the push
+        run: |
+          live=""
+          for _ in $(seq 1 60); do   # 60 x 10 s = 10 minutes
+            live="$(curl -fsS --max-time 10 "$SITE/version.txt" || true)"
+            if [ "$live" = "$WANT" ]; then
+              echo "Live: $SITE serves frontend ${WANT:0:7}"
+              if [ -n "$PUSHED_AT" ]; then echo "Time from git push to live: $(( $(date +%s) - PUSHED_AT )) s"; fi
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::The live site still serves ${live:-an unknown version}, not ${WANT:0:7}. The server rolled back or did not pick up the release. On the server: journalctl -u classlink-deploy -n 100"
+          exit 1
