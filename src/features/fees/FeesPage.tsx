@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { EmptyState } from '@/components/EmptyState'
 import { FormError } from '@/components/FormError'
 import { PageHeader } from '@/components/PageHeader'
-import { SectionLoader } from '@/components/PageLoader'
+import { TableLoader } from '@/components/PageLoader'
 import { Pager } from '@/components/Pager'
 import { StatCard } from '@/components/StatCard'
 import { TableBox } from '@/components/TableBox'
@@ -128,7 +128,7 @@ export function FeesPage() {
         </NativeSelect>
       </div>
 
-      {invoices.isPending && <SectionLoader />}
+      {invoices.isPending && <TableLoader />}
       <FormError error={invoices.error} />
       {invoices.data?.items.length === 0 && <EmptyState icon={Receipt}>No invoices found.</EmptyState>}
       {invoices.data && invoices.data.items.length > 0 && (

@@ -1,5 +1,5 @@
 import { FormError } from '@/components/FormError'
-import { SectionLoader } from '@/components/PageLoader'
+import { DashboardLoader } from '@/components/PageLoader'
 import { useOwnerDashboard } from './api'
 import { AttendanceCard } from './components/AttendanceCard'
 import { IncomeCard } from './components/IncomeCard'
@@ -11,7 +11,7 @@ import { UnpaidCard } from './components/UnpaidCard'
 export function OwnerReports() {
   const dashboard = useOwnerDashboard()
 
-  if (dashboard.isPending) return <SectionLoader />
+  if (dashboard.isPending) return <DashboardLoader />
   if (dashboard.isError) return <FormError error={dashboard.error} />
   const d = dashboard.data
 
