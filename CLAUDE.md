@@ -40,8 +40,8 @@ src/
 
 ## Routing and auth
 
-- `routes/router.tsx` has two route sets: **platform** (`class.asell.me`: landing + sign-up) and
-  **institute** (`<slug>.class.asell.me`), chosen by `getTenantSlug()`.
+- `routes/router.tsx` has two route sets: **platform** (`classlink.asell.me`: landing + sign-up) and
+  **institute** (`<slug>.classlink.asell.me`), chosen by `getTenantSlug()`.
 - Institute pages are nested: `InstituteGate` (404 page if no such institute) -> `/login` or
   `RequireAuth` (redirects to /login) -> `AppShell` (top bar + menu) -> page.
   New logged-in pages go inside `AppShell`'s children; wrap role-only pages in `RequireRole`.
@@ -136,7 +136,7 @@ src/
 
 ## Deployment
 
-Push to `main` -> `.github/workflows/ci-cd.yml`: lint + build (with `VITE_BASE_DOMAIN=class.asell.me`)
+Push to `main` -> `.github/workflows/ci-cd.yml`: lint + build (with `VITE_BASE_DOMAIN=classlink.asell.me`)
 -> `rsync --delete dist/` to `/var/www/classlink` on the VPS, which nginx serves.
 The deploy job only runs when the repo variable `DEPLOY_ENABLED` is `true`.
 
@@ -170,8 +170,8 @@ demo-class-link/                  plain folder, NOT a git repo
 
 ### Domain and URLs
 
-- Platform site (landing + institute sign-up): `https://class.asell.me`
-- Institute: `https://<slug>.class.asell.me`, e.g. `royal.class.asell.me`
+- Platform site (landing + institute sign-up): `https://classlink.asell.me`
+- Institute: `https://<slug>.classlink.asell.me`, e.g. `royal.classlink.asell.me`
 - Dev: platform `http://localhost:5173`, institute `http://royal.localhost:5173`
 - The API is always same-origin under `/api`. No CORS.
 

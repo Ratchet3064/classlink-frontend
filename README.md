@@ -2,10 +2,10 @@
 
 Web app for **ClassLink**, a multi-tenant management system for Sri Lankan tuition institutes.
 Owners, office staff, teachers, students and parents all use the same app; what they see depends
-on their role and on the institute subdomain they visit (`royal.class.asell.me`).
+on their role and on the institute subdomain they visit (`royal.classlink.asell.me`).
 
 - Backend: [classlink-backend](https://github.com/Ratchet3064/classlink-backend)
-- Live: https://class.asell.me
+- Live: https://classlink.asell.me
 
 ## Documentation
 
@@ -59,8 +59,8 @@ The hostname decides which pages exist (`src/routes/router.tsx`):
 
 | Host | Pages |
 |---|---|
-| `class.asell.me` (dev: `localhost`) | landing page + "register your institute" |
-| `royal.class.asell.me` (dev: `royal.localhost`) | login, then the institute app (pages below) |
+| `classlink.asell.me` (dev: `localhost`) | landing page + "register your institute" |
+| `royal.classlink.asell.me` (dev: `royal.localhost`) | login, then the institute app (pages below) |
 
 | Page | Who |
 |---|---|
@@ -142,7 +142,7 @@ src/
 ## Deployment
 
 Pushing to `main` runs `.github/workflows/ci-cd.yml`: lint, build with
-`VITE_BASE_DOMAIN=class.asell.me`, then `rsync` the `dist/` folder to `/var/www/classlink` on the VPS.
+`VITE_BASE_DOMAIN=classlink.asell.me`, then `rsync` the `dist/` folder to `/var/www/classlink` on the VPS.
 GitHub secrets: `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`.
 The upload only runs when the repository variable `DEPLOY_ENABLED` is `true`; until then the
 deploy job is skipped, and lint + build still run on every push.

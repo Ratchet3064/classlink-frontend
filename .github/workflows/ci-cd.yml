@@ -21,7 +21,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      VITE_BASE_DOMAIN: class.asell.me   # baked into the production build
+      VITE_BASE_DOMAIN: classlink.asell.me   # baked into the production build
     steps:
       - uses: actions/checkout@v4
 
