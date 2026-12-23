@@ -37,6 +37,7 @@ export function LoginPage() {
   const demo = institute.data?.demo ? institute.data : null
 
   const name = institute.data?.name ?? ''
+  const prefix = institute.data?.studentCodePrefix
   const card = 'w-full max-w-sm shadow-sm dark:shadow-none'
   const fadeIn = 'animate-in fade-in slide-in-from-bottom-2 duration-500 motion-reduce:animate-none'
 
@@ -93,10 +94,14 @@ export function LoginPage() {
                 value={loginName}
                 onChange={(e) => setLoginName(e.target.value)}
                 hint={
-                  <>
-                    Students use the code on their card, e.g.{' '}
-                    <span className="whitespace-nowrap">{institute.data?.studentCodePrefix ?? 'RC'}-00042</span>
-                  </>
+                  // The example uses this institute's own prefix (VA-00042 on Vertex); without one, no example.
+                  prefix ? (
+                    <>
+                      Students use the code on their card, e.g. <span className="whitespace-nowrap">{prefix}-00042</span>
+                    </>
+                  ) : (
+                    'Students use the code printed on their student card'
+                  )
                 }
               />
               <PasswordField
