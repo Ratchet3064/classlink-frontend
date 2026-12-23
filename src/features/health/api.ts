@@ -4,6 +4,8 @@ import { apiGet } from '@/lib/api'
 export type HealthResponse = {
   status: 'UP' | 'DOWN'
   database: 'UP' | 'DOWN'
+  /** Git commit the backend was built from ("dev" locally). HealthController.java */
+  version: string
 }
 
 /** GET /api/health, refreshed every 10 seconds. */

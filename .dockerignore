@@ -1,0 +1,5 @@
+# Only the build output and the nginx config go into the image (an allowlist):
+# no .env files, no source code, no node_modules. The image is public.
+*
+!dist
+!nginx.conf

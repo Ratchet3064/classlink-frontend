@@ -40,8 +40,8 @@ src/
 
 ## Routing and auth
 
-- `routes/router.tsx` has two route sets: **platform** (`class.asell.me`: landing + sign-up) and
-  **institute** (`<slug>.class.asell.me`), chosen by `getTenantSlug()`.
+- `routes/router.tsx` has two route sets: **platform** (`classlink.asell.me`: landing + sign-up) and
+  **institute** (`<slug>.classlink.asell.me`), chosen by `getTenantSlug()`.
 - Institute pages are nested: `InstituteGate` (404 page if no such institute) -> `/login` or
   `RequireAuth` (redirects to /login) -> `AppShell` (top bar + menu) -> page.
   New logged-in pages go inside `AppShell`'s children; wrap role-only pages in `RequireRole`.
@@ -136,9 +136,11 @@ src/
 
 ## Deployment
 
-Push to `main` -> `.github/workflows/ci-cd.yml`: lint + build (with `VITE_BASE_DOMAIN=class.asell.me`)
--> `rsync --delete dist/` to `/var/www/classlink` on the VPS, which nginx serves.
-The deploy job only runs when the repo variable `DEPLOY_ENABLED` is `true`.
+Push to `main` -> `.github/workflows/ci-cd.yml`: lint + build (with `VITE_BASE_DOMAIN=classlink.asell.me`).
+Only when the repo variable `DEPLOY_ENABLED` is `true`: `dist/version.txt` (the commit) and the image
+`ghcr.io/ratchet3064/classlink-frontend` (`Dockerfile`: nginx with `nginx.conf` serving `dist/`) as
+`:<commit>` and `:prod` (also "Run workflow" on any branch). The server picks up `:prod` within a minute and checks it (backend repo:
+`infra/server/deploy.sh`); the workflow's `live` job waits until `/version.txt` shows the new commit.
 
 ## Shared rules (both repos)
 
@@ -157,7 +159,8 @@ demo-class-link/                  plain folder, NOT a git repo
 ├── classlink-frontend/           git repo: React + Vite + TS
 ├── classlink-backend/            git repo: Spring Boot 3 + Java 17
 │   ├── docs/                     spec.md, architecture.md (+ ClassLink.pdf, not in git)
-│   └── infra/                    docker-compose.yml, nginx.conf
+│   └── infra/                    docker-compose.prod.yml, nginx/ (edge), server/ (deploy scripts);
+│                                 docker-compose.yml = local MySQL
 └── demo-class-link.code-workspace
 ```
 
@@ -166,12 +169,13 @@ demo-class-link/                  plain folder, NOT a git repo
 - Backend: Spring Boot 3.5, **Java 17**, Maven wrapper, Spring Security (JWT in httpOnly cookie,
   BCrypt), Spring Data JPA (Hibernate 6), Flyway, MySQL 8.
 - Frontend: React + Vite + TypeScript, Tailwind, shadcn/ui, TanStack Query, React Router, Recharts.
-- Hosting: one VPS, nginx on the host, backend + MySQL in Docker Compose, images on GHCR.
+- Hosting: one AWS EC2 t3.small (2 GB RAM). Everything in Docker Compose (nginx, frontend, backend, MySQL),
+  images on GHCR. The server pulls releases itself; GitHub Actions never logs in to it.
 
 ### Domain and URLs
 
-- Platform site (landing + institute sign-up): `https://class.asell.me`
-- Institute: `https://<slug>.class.asell.me`, e.g. `royal.class.asell.me`
+- Platform site (landing + institute sign-up): `https://classlink.asell.me`
+- Institute: `https://<slug>.classlink.asell.me`, e.g. `royal.classlink.asell.me`
 - Dev: platform `http://localhost:5173`, institute `http://royal.localhost:5173`
 - The API is always same-origin under `/api`. No CORS.
 
@@ -217,5 +221,5 @@ demo-class-link/                  plain folder, NOT a git repo
 
 `feat/setup` -> `feat/auth-tenancy` -> `feat/classes-students` -> `feat/fees` ->
 `feat/attendance` -> `feat/notifications` -> `feat/papers-marks` -> `feat/reports` ->
-`feat/ai` -> `feat/demo-data` -> `feat/ui-polish`. All touch both repos (`feat/ui-polish` only the
-backend's docs). Details in `spec.md` section 9.
+`feat/ai` -> `feat/demo-data` -> `feat/ui-polish` -> `feat/deploy`. All touch both repos
+(`feat/ui-polish` only the backend's docs). Details in `spec.md` section 9.

@@ -9,7 +9,7 @@ const FEATURES = [
   { icon: Users, title: 'Everyone connected', text: 'Owners, office staff, teachers, students and parents in one place.' },
 ]
 
-/** The platform site (class.asell.me): what ClassLink is, and sign-up for a new institute. */
+/** The platform site (classlink.asell.me): what ClassLink is, and sign-up for a new institute. */
 export function LandingPage() {
   return (
     <BrandBackdrop>

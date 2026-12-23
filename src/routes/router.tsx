@@ -39,7 +39,7 @@ import { InstituteGate } from './InstituteGate'
 import { RequireAuth } from './RequireAuth'
 import { RequireRole } from './RequireRole'
 
-/** class.asell.me: landing page with institute sign-up. */
+/** classlink.asell.me: landing page with institute sign-up. */
 const platformRoutes: RouteObject[] = [
   { path: '/', element: <LandingPage /> },
   { path: '/status', element: <HealthPage /> },
@@ -47,7 +47,7 @@ const platformRoutes: RouteObject[] = [
 ]
 
 /**
- * <slug>.class.asell.me: the institute's app. RequireRole only hides pages in the UI;
+ * <slug>.classlink.asell.me: the institute's app. RequireRole only hides pages in the UI;
  * the backend checks the role again on every request.
  */
 const instituteRoutes: RouteObject[] = [
