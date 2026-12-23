@@ -132,8 +132,7 @@ src/
   done, so a logged-in user never sees the login page flash. No artificial delay.
 - **Link preview card:** static Open Graph / Twitter tags in `index.html` (crawlers don't run JS; every
   subdomain shares them) point to `https://classlink.asell.me/og-image.png`. Edit `design/og-image.svg`, then
-  run `node scripts/render-og-image.mjs` (1200×630, must stay under 300 KB; keep what matters in the middle
-  630×630 square). `nginx.conf` serves it as a real file (never `index.html`), cached for a day.
+  run `node scripts/render-og-image.mjs` (1200×630, must stay under 300 KB). `nginx.conf` serves it as a real file (never `index.html`), cached for a day.
 - **Empty lists:** `<EmptyState icon={...}>No ... yet.</EmptyState>` on a page, `compact` inside a card.
 - **Saved:** `toast.success('Marks saved')` from `lib/toast.ts` in the mutation's `onSuccess`. Errors stay
   next to their form (`FormError`), never in a toast.

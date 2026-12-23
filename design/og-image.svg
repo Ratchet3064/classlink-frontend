@@ -2,7 +2,6 @@
   <!--
     The link preview card (Open Graph image) shown when a ClassLink link is shared.
     Rendered to public/og-image.png by scripts/render-og-image.mjs. Edit this file, then run it again.
-    Everything that matters sits in the middle 630x630 square, because some apps crop the card to a square.
   -->
   <style>
     @font-face {
@@ -10,20 +9,27 @@
       font-weight: 100 900;
       src: url('../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2') format('woff2');
     }
-    text { font-family: 'Geist', system-ui, sans-serif; text-anchor: middle; }
+    text { font-family: 'Geist', system-ui, sans-serif; }
   </style>
   <defs>
-    <!-- The faint dot grid of the login page -->
-    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
-      <circle cx="12" cy="12" r="1.4" fill="#262626" />
+    <!-- Dot grid: a #333 dot every 30 px -->
+    <pattern id="dots" x="15" y="15" width="30" height="30" patternUnits="userSpaceOnUse">
+      <circle cx="15" cy="15" r="1.8" fill="#333333" />
     </pattern>
+    <!-- Soft dark fade behind the headline, so the dots don't fight the text -->
+    <radialGradient id="fade" gradientUnits="userSpaceOnUse" cx="300" cy="441" r="840"
+      gradientTransform="translate(300 441) scale(1 0.6) translate(-300 -441)">
+      <stop offset="0" stop-color="#0a0a0a" stop-opacity="0.85" />
+      <stop offset="0.75" stop-color="#0a0a0a" stop-opacity="0" />
+    </radialGradient>
   </defs>
 
   <rect width="1200" height="630" fill="#0a0a0a" />
   <rect width="1200" height="630" fill="url(#dots)" />
+  <rect width="1200" height="630" fill="url(#fade)" />
 
-  <!-- The dots-C mark (same circles as src/components/Logo.tsx), 170 px high, centred -->
-  <g fill="#fafafa" transform="translate(501.1 106.3) scale(1.05)">
+  <!-- Wordmark, top left: the dots-C mark (same circles as src/components/Logo.tsx) + "lasslink", 58 px -->
+  <g fill="#fafafa" transform="translate(80 72) scale(0.358) translate(-19 -23)">
     <circle cx="142.4" cy="57.6" r="9" />
     <circle cx="100" cy="40" r="11" />
     <circle cx="57.6" cy="57.6" r="13" />
@@ -32,7 +38,13 @@
     <circle cx="100" cy="160" r="19" />
     <circle cx="142.4" cy="142.4" r="21" />
   </g>
+  <text x="136" y="121" font-size="58" font-weight="600" letter-spacing="-1.45" fill="#fafafa">lasslink</text>
 
-  <text x="600" y="418" font-size="112" font-weight="600" letter-spacing="-3" fill="#fafafa">ClassLink</text>
-  <text x="600" y="490" font-size="42" font-weight="400" fill="#a1a1a1">Run your tuition institute in one place.</text>
+  <!-- Headline, bottom left -->
+  <text font-size="96" font-weight="650" letter-spacing="-4.32" fill="#fafafa">
+    <tspan x="80" y="403">Run your tuition</tspan>
+    <tspan x="80" y="497">institute <tspan fill="#737373">in one place.</tspan></tspan>
+  </text>
+
+  <text x="84" y="560" font-size="26" letter-spacing="-0.26" fill="#a1a1a1">classlink.asell.me</text>
 </svg>
